@@ -1,7 +1,10 @@
+import { AppShell } from "./app/AppShell";
+import { SettingsProvider } from "./settings/SettingsContext";
+
 export default function App() {
   return (
-    <main data-testid="app-root">
-      <h1>FlowReader</h1>
-    </main>
+    <SettingsProvider>
+      <AppShell />
+    </SettingsProvider>
   );
 }

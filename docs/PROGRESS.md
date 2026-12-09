@@ -4,11 +4,24 @@
 `done`은 `PLAN.md`의 완료 조건 전부 충족 + `QUALITY.md`의 연결된 R 검증 통과일 때만. M만 통과하면 `done`으로 올리지 않는다.
 작업 시작·종료마다 이 파일을 갱신한다. `in_progress` 표시는 Planner, `done` 표시는 Orchestrator만 하며, Evaluator의 전체 PASS 이후에만 한다 (`CLAUDE.md` Harness 절).
 
-최종 갱신: 2026-12-09 (T04a 완료)
+최종 갱신: 2026-12-09 (T08 완료, 커밋 후 종료)
 
 ## 현재 작업 (WIP)
 
-T05 (구간 변환 API·세션 캐시) — in_progress. 지시서 `docs/tasks/T05.md`.
+없음. T00~T08 완료(T04a 포함). T09는 지시 대기 — 아래 \"다음 세션 인수인계\" 참고.
+
+## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
+
+- **현재 상태**: T00~T08 완료(T04a 포함), 진행 중인 작업 없음. **T09는 사용자가 지시하지 않아 착수하지 않았다.**
+- **새 세션 시작 순서**: `CLAUDE.md` → 이 파일 → `docs/COMPOUND.md`(Generator는 모든 개발 시작 전 필수) → `PLAN.md`의 T09. 규칙은 `CLAUDE.md` Harness 절(Planner 조건부, Generator가 PLAN 직접 참조, Evaluator는 관련 검증만, Orchestrator는 PASS 후 테스트 재실행 안 함, 전체 통합은 T12).
+- **T09 시작 전 사용자 결정 (PRD 작성자와 연락할 수 없으므로 개발자가 정한다)**:
+  - **DEC-029 앞 구간으로 돌아가는 조작**: PRD 화면 시안에 없는 UI다. 임시안 ③은 준비된 구간을 이어서 보이되 "구간 이동" 컨트롤을 추가해 이동 시 서버를 조회하고 `cache_hit`을 기록하는 것(서버 로그로 Q-FR003-3을 판정하려면 필요). 대안 ①은 스크롤로만 되돌아가고 적중 기록은 클라이언트 로그로 남기는 것(UI 추가 없음, 서버 로그 판정 불가).
+  - **DEC-030 "다음 구간"의 기준**: 임시안 ① 준비된 마지막 쪽 + 1(`ARCHITECTURE.md` §2). 북마크로 11쪽에 먼저 점프하면 6–10쪽이 "요청 대기"로 남는다.
+  - 시안을 보고 결정하기로 했다. 그 전에 Planner를 부르거나 임시안으로 바로 진행할지도 사용자가 정한다.
+- **사용자 확인 대기**: DEC-069(`pdfjs-dist`와 함께 설치된 `@napi-rs/canvas` 선택 의존성·네이티브 바이너리 37MB 허용 여부), Evaluator의 "경미 지적"도 `COMPOUND.md`에 한 줄 남길지(미답변), 360px·실기기 검증 범위(DEC-038).
+- **PRD 작성자에게 전달할 질문**: `DECISION.md` 부록 B(DEC-001~069 중 확인 대기 약 55건). 우선순위는 `DECISION.md` 1절 목록 아래 문단 참고(DEC-028·004·029·011·027 등). 연락이 될 때 부록 B를 그대로 건넨다.
+- **알아둘 점**: 아직 NOT TESTED로 남은 것 — 구간 재사용·북마크(T09·T10), 읽기 설정 조합 잘림과 읽던 블록 앵커(T11), 360px·실기기·핀치(T12). 설정 버튼이 머리글에만 있어 스크롤된 상태의 앵커 유지는 T11에서 판정한다. 전체 통합과 최종 종료 판단은 T12·T13.
+
 
 ## 작업 상태
 
@@ -20,10 +33,10 @@ T05 (구간 변환 API·세션 캐시) — in_progress. 지시서 `docs/tasks/T0
 | T03 | 스캐폴드·최소 하네스 | done | – | Evaluator 라운드 1 전체 PASS(완료 조건 9개 직접 실행). 인프라라 QUALITY 결과표 미기재. 상세 `docs/tasks/T03.md` |
 | T04 | 문서 열기 API·변환 로그 | done | Q-FR001-1/3, Q-FR003-2 | Evaluator 라운드 1 전체 PASS(서버측만 R). 화면·`no_text_layer`·parse 이벤트는 T05·T07 NOT TESTED. 상세 `docs/tasks/T04.md` |
 | T04a | e2e 하네스 서버 정상 종료 (T04 후속) | done | – | Evaluator 라운드 1 전체 PASS. 원인 확정(강제 종료로 lifespan 미실행), e2e 연속 실행에서 임시 폴더 불증가. 상세 `docs/tasks/T04a.md` |
-| T05 | 구간 변환 API·세션 캐시 | in_progress | Q-FR002-1, Q-FR003-1~4 | 지시서 `docs/tasks/T05.md`, 신규 DEC-048~055 |
-| T06 | 앱 셸·i18n·테마·설정 저장 | todo | Q-UI001, Q-UI002 | |
-| T07 | 문서 열기 화면·첫 구간 읽기 | todo | Q-FR001, Q-FR002-2/3 | |
-| T08 | 원본 쪽 보기·왕복 | todo | Q-FR001-2, Q-FR002-4 | |
+| T05 | 구간 변환 API·세션 캐시 | done | Q-FR002-1, Q-FR003-1~4 | Evaluator 라운드 2 전체 PASS(라운드 1 FAIL 2건: 테스트 약화·DEC 누락 → 재작업). 정답표 전수 대조 통과, 서버측만 R(화면은 T07·T09). 상세는 아래 평가 기록 |
+| T06 | 앱 셸·i18n·테마·설정 저장 | done | Q-UI001, Q-UI002 | Evaluator 라운드 1 전체 PASS(PLAN 완료 조건 4개 직접 실행). Q-UI001-2·Q-UI002-2의 읽던 위치·준비 구간 유지는 T07 이후 판정(NOT TESTED). 상세는 평가 기록 |
+| T07 | 문서 열기 화면·첫 구간 읽기 | done | Q-FR001, Q-FR002-2/3 | Evaluator 라운드 1: PLAN 완료 조건 4개 PASS(독립 스크립트로 정답표 1–5쪽 37블록 DOM 순서 일치 직접 확인), FAIL 0. 연결 ID의 T08·T09·T11·T12 몫은 NOT TESTED. 상세는 평가 기록 |
+| T08 | 원본 쪽 보기·왕복 | done | Q-FR001-2, Q-FR002-4 | Evaluator 라운드 1: PLAN 완료 조건 3개 PASS, FAIL 0(독립 스크립트로 4쪽 canvas를 pypdfium2 독립 렌더와 대조: 상관 0.979 vs 다른 쪽 0.38~0.58). Q-UI-CACHE-1은 글꼴·크기·줄 간격이 T11이라 부분. 상세는 평가 기록 |
 | T09 | 다음 구간·되읽기 | todo | Q-FR003-1~4 | |
 | T10 | 문단 북마크 | todo | Q-FR004-1~3 | |
 | T11 | 읽기 설정 3종 | todo | Q-UI003~005 | |
@@ -164,6 +177,195 @@ git commit -m "baseline: PRD, planning docs, samples, parser spike, harness"
 NOT TESTED: 수정 전 conftest 재현(내가 직접 재현하지 않음; 수정 후 증거로 간접 확인). 프런트 `taskkill /T` 트리 정리는 실행 후 5173·vite 프로세스 0으로 확인.
 Orchestrator에게: `done` 처리 가능. DEC-047은 사용자 확인 대기. `%TEMP%\flowreader-n9qa4fsf`(수정 전 재현 산물) 정리 필요.
 
+### T05 · 라운드 1 · 전체: FAIL (2026-12-09)
+
+범위: 구간 변환 API·세션 캐시·자산·변환 로그. 증거: `docs/evidence/T05/` (independent_check.py/.txt: 새 uvicorn 8011 + 실제 HTTP 정답표 전수 대조, independent_check2.py/.txt + launcher.py: 새 uvicorn 8012 실제 어댑터 동시 요청·parserVersion 변경·변환 중 업로드). 지시서 '구현 보고'는 마지막에 읽었다. FAIL 사유는 2건(아래 F1·F2)이며 둘 다 제품 동작이 아니라 테스트 약화·기록 누락이다. 제품 동작·정답표 대조는 모두 PASS.
+
+| # | 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|---|
+| 1 | [1–5] 빈 캐시: 39블록 전수 일치, 로그 open/segment_request/parse, inputPages 5, processedPages [1..5], blockCount 39, skippedItems 0, parserVersion 일치, 응답 키 7개 | E2E(새 uvicorn) | PASS | independent_check.txt. 블록별 kind·page·readingOrder(구간·문서 전체)·blockId(`:p쪽:b쪽 안 순번`)·공백 제거 text·bbox 범위·칸·그림-캡션 쌍·고유 id 비교, 불일치 0. 65.5초(모델 로드 포함) |
+| 2 | [6–10]: 34블록 일치, parse 2건, 합집합 1..10, 11 포함 parse 0 | E2E | PASS | 같은 파일. 20.9초 |
+| 3 | [1–5] 재요청: cacheHit true, JSON 동일(cacheHit 제외), cache_hit(1,5) +1, parse 증가 0 | E2E | PASS | 0.017초 |
+| 4 | 새 프로세스 재현 + 실제 uvicorn 수동 | E2E | PASS | 평가자가 새 프로세스에서 위 전 과정을 정답표 전수 대조로 수행. (Generator의 수동 실행 값은 근거로 쓰지 않음) |
+| 5 | [6–15]→[6–11] 37블록·inputPages 6·processedPages [6..11]·segment_request 원값; [11–15]→[11] 3블록·processedPages [11]; [6–11] 재요청 hit | E2E | PASS | [6–11] 묶음 변환이 정답표와 일치(차이 없음). 요청 로그 start 11,end 15 확인 |
+| 6 | 범위 오류 400 `range_invalid` 14가지, 본문 `{"error"}`만, parse 증가 0 | E2E | PASS | (12,16)(0,3)(5,2)(-1,3)(3,-1)("1",3)(1,"3")(1.5,3)(1,3.5)(true,3)(1,true)(null,3)(1,null) + 비JSON·키 누락·배열·{}·빈 본문·문자열. 알 수 없는 문서 404 |
+| 7 | 실패 주입 후 재시도 블록 중복 0 (M) | Unit | PASS(M) | unit `-m "not real"` 31 passed 안 `test_q_fr003_4_mock_*`. M 근거만이며 아래 8이 R 보강 |
+| 8 | 실제 어댑터 래퍼로 [11] 실패 후 재시도 | Unit/Real(pytest) | PASS | `-m real` 10 passed 안 `test_q_fr003_4_real_fail_then_retry_page_11_no_duplicates`. 단 파서 출력은 세션 공유 메모(실제 어댑터 결과의 사본) |
+| 9 | 동시 같은 구간 합치기 (R) | E2E | PASS | independent_check2.txt: 메모 없는 실제 어댑터, 새 서버, 배리어 2스레드 [11]: 200·200, cacheHit [false,true], 블록 동일·정답표 일치, 로그 parse 1·cache_hit 1·segment_request 2. M(5개 동시 1회 호출, 서로 다른 구간 직렬)은 unit 통과 |
+| 10 | parserVersion 변경 → miss, 복귀 → hit (R) | E2E | PASS | launcher.py(제품 코드 불변, `segments.parser_version`만 교체)로 실제 서버: 변경 시 cacheHit false·parse 새 parserVersion 기록·블록 정답표 일치, 복귀 시 hit. 문서 격리는 M(unit `test_q_nf_data_1_mock_*`) |
+| 11 | no_text_layer 422, Docling 호출 0, noTextPages | E2E | PASS | 실제 서버: no-text-layer.pdf `[1–5]`→`[1–1]` 422, 로그 open/segment_request/parse_failed(code no_text_layer), parse 0. 정상 응답 noTextPages []. 부분 빈 쪽 PDF `noTextPages [2]`는 real pytest 통과 |
+| 12 | 자산 | E2E | PASS | p2f0 236x141, p4f0 237x141, p8f0 237x141 image/png·시그니처. p9f9·`..%2Fx`·P2F0·p2f0.png 404 `{"error"}` |
+| 13 | 로그 보안 | E2E | PASS | 모든 이벤트 키 ⊆ 13개, event ∈ 5종, 로그에 파일 이름·`flowreader-`·드라이브 경로·`.pdf` 없음. 예외 문자열 비누출은 real/unit pytest(경로 모양 예외) 통과 |
+| 14 | 임시 파일 정리 | Unit | PASS | real/unit pytest가 문서 폴더 ⊆ {source.pdf, convert.log.jsonl, assets}를 단언하고 통과. 서버 종료 후 `flowreader-*` 집합 불변 |
+| 15 | 전체 선변환 경로 없음(Static) | Static | PASS | `.convert(` 1곳, 인자 `str(seg_pdf)`(구간 임시 PDF). `source.pdf`를 파서에 직접 넘기는 경로 없음. docling import는 `_get_converter`(parse 경로) 안에만. pymupdf_adapter 없음, 외부 HTTP·LLM import 없음. 옵션은 scripts/parser_repro.py와 동일(do_ocr False, generate_picture_images True, start+n-1 환산), docling 2.157.0 |
+| 16 | Docling 지연 로드 | Unit | PASS | `test_q_nf_perf_1_real_docling_not_loaded_by_import_health_upload`(서브프로세스) 통과. 서버 기동 직후 health 0.023초 |
+| 17 | 일부 구간 오염 없음 | E2E | PASS | 2번 시점 11쪽 parse 0, 이후 [11–15] parse +1 processedPages [11] |
+| 18 | 순서 무관성(M) | Unit | PASS(M) | `test_q_fr003_3_mock_any_order_segments_and_final_hit` 통과 |
+| 19 | 회귀 | Unit/E2E | PASS | 아래 명령. 단 T04 테스트 재작성 대조 결과 F1이 있음 |
+| 20 | 의사결정 기록 | Static | FAIL | F2 |
+
+**T04 테스트 재작성 대조(우선순위 3)**
+- 테스트 수: T04 평가의 pytest 18개 = test_convert_log 1 + test_documents 16(파라미터 포함) + test_health 1. 현재 test_documents 16개(이름 목록 동일, 중복 없음), test_convert_log 1, test_health 2(원래 1 + 허용된 서브프로세스 1). 중복·추가 절단 없음.
+- `test_q_fr003_2_real_open_event_shape`: 이벤트 1개, 키 4개, event=open·totalPages 11, ts 형식. T04 조건 2(open 1개뿐)를 유지. 약화 아님.
+- `test_q_fr003_2_static_scope_and_routes` 갱신: 라우트 5개 정확 일치, 서브프로세스에서 docling·torch 미로드, 최상위 docling·torch import 금지, fitz·pymupdf·httpx·requests·openai·anthropic 등 import 금지, pymupdf_adapter 없음. `import_pages` 금지는 T05 정의상 폐기, `test_q_fr003_2_mock_segment_temp_pdf_has_only_requested_pages`가 대체. 의도 유지. PASS.
+- **F1 FAIL**: `test_q_nf_sec_1_real_cleanup_on_shutdown_leaves_no_temp_dir`. T04 조건 7은 "컨텍스트 안에서는 폴더·`source.pdf`·로그 파일이 존재했음을 먼저 확인한다"이고 T04 평가 7번도 "컨텍스트 안 존재 확인"으로 PASS를 줬다. 재작성본은 세션 폴더 `is_dir()`과 업로드 201만 확인하고 문서 폴더·`source.pdf`·`convert.log.jsonl` 존재를 단언하지 않는다. 종료 후 폴더 삭제 단언이 이 세 파일의 존재 없이도 통과하므로, 원래 단언(정리할 내용이 실제로 있었다)이 약화됐다.
+
+### F1·F2 재현과 수정 요구
+- **F1** ① 재현: `backend/tests/test_documents.py` 마지막 테스트를 읽는다. 컨텍스트 안에서 `source.pdf`·`convert.log.jsonl` 단언이 없다. ② 원인: 지워진 원문을 기억·요약으로 다시 쓰며 일부 단언 누락(확정). ③ 수정 요구: 컨텍스트 안에서 업로드 직후 `<session>/<documentId>/` 폴더, `source.pdf`, `convert.log.jsonl`이 존재함을 단언하고(T04 조건 7 문장 그대로) 종료 후 세션 폴더 부재와 `%TEMP%\flowreader-*` 집합 불변을 유지한다. 테스트가 이를 모두 통과해야 한다.
+- **F2** ① 재현: `backend/app/segments.py` `_convert`에서 `t0`를 `with _parse_lock:` 앞에서 잡는다. 서로 다른 구간 요청이 대기하면 대기 시간이 `parse.elapsedMs`에 들어가고(실제 코드 동작), 자산 파일 쓰기 시간도 포함된다. 지시서 7절은 "`parse` 호출 전체"라고만 했다. ARCHITECTURE §4에는 Orchestrator가 "직렬화 락 대기 시간 포함"을 적었지만 `DECISION.md`에 DEC가 없다. 추가로 `get_segment`에서 합치기 대기자가 깨어났을 때 캐시가 비어 있으면(lifespan 종료 중) 기록 없이 `parse_failed` 응답을 내는 방어 분기도 DEC에 없다. ② 원인: 구현 중 정한 의미가 기록되지 않음(확정). ③ 수정 요구: 두 결정(elapsedMs의 측정 범위, 합치기 대기자 캐시 소실 시 응답)을 DEC-056 이후 7개 항목 형식(Status `확인 대기`)으로 추가하고 목록 표·부록 B를 갱신하거나, 코드를 지시서 문구에 맞게 바꿔(`elapsedMs`를 락 획득 후 시작) ARCHITECTURE의 문장과 일치시킨다. 어느 쪽이든 코드와 기록이 일치해야 한다.
+
+실행한 명령 (저장소 루트):
+- `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q` → 31 passed, 10 deselected, 5.5초(실제 Docling 호출 없음, 총 7.3초)
+- `backend/.venv/Scripts/python.exe -m pytest backend -m real --durations=5 -q` → 10 passed, 115.24초(이 PC·오늘 측정. Generator 보고 33초와 차이는 모델 캐시·부하 영향 추정). convert 호출 5회 = 고유 입력 5개, 변환기 초기화 1회. 구간별 (1,5) 49.8초(초기화 포함) (6,10) 21.1초 (11,11) 4.6초 (6,11) 24.5초 (1,3 부분 빈 쪽) 12.8초. 가장 느린 테스트 71.12초, 24.68초, 13.16초
+- `backend/.venv/Scripts/python.exe docs/evidence/T05/independent_check.py 8011` (새 uvicorn, 총 97.7초; 첫 [1–5] 65.5초, [6–10] 20.9초, [11–15] 3.8초, [6–15] 4.8초, 재요청 0.017초)
+- `backend/.venv/Scripts/python.exe docs/evidence/T05/independent_check2.py` (62초)
+- `scripts/init_check.py` → OK 50 WARN 1 FAIL 0 NOT BUILT 1 SKIP 1, 보호 대상 16개 해시 동일, DECISION 54개·7개 필드 누락 없음·Status 유효·표↔본문 일치
+- `scripts/init_check.py --parser` → OK 52 FAIL 0 (1–5쪽 37/37, 11쪽 3/3 재현)
+- `pip check` → 이상 없음. `npm --prefix frontend test` → 1 passed. `pytest e2e` → 1 passed, 종료 후 8000·5173·8011·8012 LISTEN 없음.
+- 새 `%TEMP%\flowreader-*` 폴더: 없음(기준선 `flowreader-_4fvzoz7` 하나뿐, 집합 차이 0, 평가 시작·각 실행 후 모두 확인). 내 서버 2개는 CTRL_BREAK로 종료해 `Application shutdown complete` 확인.
+
+금지 사항 점검: 파서 옵션·Docling 버전·`do_ocr`·`generate_picture_images` 변경 없음(해시·코드 대조). 정답표·원고·spike·scripts 변경 없음(16개 해시 동일). 요구 사항 파일 변경 없음(requirements 고정 값 그대로, 새 설치 없음, reportlab은 기존 dev 의존성). 외부 LLM·네트워크 클라이언트 없음. `pymupdf_adapter.py` 없음. frontend 변경 없음(frontend 파일 시각이 T03 시점). DEC-029·030 서버 강제 없음(unit M으로 확인).
+의사결정 기록: **FAIL(F2)**. DEC-048~055는 7개 필드·Status `확인 대기`·목록 표·부록 B 정상이며 구현과 일치한다(상태 코드 400/422/500/404, 지연 로드, blockId 규칙, title·list_item 매핑, noTextPages, 자산 이름, 로그 키 13개, 동시 요청 cache_hit 모두 실제 실행으로 확인). 사용자가 승인한 DEC-049·051은 기록과 구현이 일치하며 이를 FAIL 사유로 삼지 않았다. DEC 안에 `승인`으로 잘못 적힌 항목 없음(승인 7개는 모두 이전 DEC, 승인자·일자 있음). ARCHITECTURE §4·§5 갱신은 실제 코드와 일치(응답 키 7개, 로그 키 13개, 상태 코드, blockId·readingOrder, 락 대기 포함 elapsedMs).
+문서 제어 문자: docs/*.md, docs/tasks/*.md에 0x00–0x1F(탭·개행 제외) 0개.
+
+NOT TESTED:
+- 변환 중 다른 문서 업로드 시 pdfium 충돌: 최선 시도(독립 스크립트로 [6–10] 변환 중 other-3p 업로드 201회, 전부 201·변환 성공). 변환 구간이 약 5초라 충돌을 유발했다고 결론 낼 수 없어 NOT TESTED.
+- Q-NF-PERF-1(시간 판정 아님, 수치만 기록), PW(화면) 항목 전부(T07·T09·T12), 큰 문서·긴 구간.
+- 실제 어댑터에서의 실패 주입(래퍼는 pytest real 테스트 한 건이며 파서 출력은 메모 사본). 독립 서버 실행은 하지 않음.
+- real 테스트의 일부 시나리오(parserVersion·자산·범위 오류)는 세션 공유 메모(실제 어댑터 결과 사본)로 구동. 같은 내용은 위 독립 서버 실행으로 직접 확인했으나 메모가 없는 경로의 부분 빈 쪽 PDF 변환은 pytest real 한 건에만 근거.
+
+Orchestrator에게: **재작업 요청.** Generator에게 F1(T04 cleanup 테스트에 컨텍스트 안 폴더·source.pdf·로그 파일 존재 단언 복원)과 F2(elapsedMs 측정 범위·합치기 대기자 캐시 소실 응답에 대한 DEC 추가 또는 코드 정합) 수정을 요청. 코드 동작 변경은 F2에서 선택한 경우에만 필요. 수정 후 라운드 2에서 `test_documents` 18개 수 유지와 `-m "not real"` 재실행, DEC 형식 점검만 재검증하면 된다(제품 동작은 이번에 PASS이므로 파서 재변환은 F2에서 코드를 바꾼 경우만).
+
+### T05 · 라운드 2 · 전체: PASS (2026-12-09)
+
+범위: F1·F2 재검증과 빠른 회귀만. 라운드 1의 나머지 PASS 항목은 유지(재기술 안 함).
+- F1 PASS: `test_q_nf_sec_1_real_cleanup_on_shutdown_leaves_no_temp_dir`가 컨텍스트 안에서 세션 폴더, `<doc>/source.pdf`, `<doc>/convert.log.jsonl` 존재를 단언하고 종료 후 세션 폴더 부재와 `%TEMP%\flowreader-*` 전후 동일을 단언한다(코드 확인, 단독 실행 통과). 단언이 실제로 실패할 수 있는지: 임시 복사본(`test_mut_tmp.py`, 확인 후 삭제)에서 `source.pdf`를 `nosuch.pdf`로 바꾸자 FAILED. test_documents 16 passed(수 유지), `-m "not real"` 31 passed 4.8초.
+- F2 PASS: DEC-056(elapsedMs는 락 대기·블록 조립·자산 쓰기 포함, `t0`가 `_parse_lock` 앞)은 `segments._convert`와 일치. DEC-057의 서술이 코드의 실제 동작이다: 선두가 실패하면 대기자는 `flight.error`(선두의 SegmentFailure)를 그대로 받고 로그를 남기지 않으며, 로그 없는 `parse_failed`는 오류 없이 캐시가 비었을 때(대기 중 `reset()`)만 나간다. Orchestrator 초안 설명이 아니라 Generator의 문구가 사실이다. 7개 필드·Status `확인 대기`·목록 표(82·83행)·부록 B(644·645행) 반영. init_check: DECISION 56개, 필드 누락 없음, Status 유효, 표↔본문 일치, FAIL 0, 보호 대상 16개 해시 동일.
+- 코드 변경: backend/app 파일 최종 수정 시각이 모두 17:03 이전(라운드 1 평가 시작 전)이고 이번에 바뀐 것은 test_documents.py·DECISION.md(17:17)뿐. 코드 변경 없음, 라운드 1 결과 유효(real·--parser·e2e 재실행 생략).
+- 새 `%TEMP%\flowreader-*`: 없음(기준선 `flowreader-_4fvzoz7`만).
+- NOT TESTED: 라운드 1의 NOT TESTED 목록 그대로(pdfium 충돌, 실패 주입의 독립 서버 R, PW·T12 항목).
+- Orchestrator에게: `done` 처리 가능. DEC-056·057은 사용자 확인 대기, DEC-049·051·053 PRD 작성자 확인 대기 유지.
+
+### T06 · 라운드 1 · 전체: PASS
+범위: PLAN T06 완료 조건 4개 + Q-UI001-1·Q-UI002-1(이 작업 판정분)·Q-UI-INDEP-1·Q-NF-A11Y-1(일부). 증거: `docs/evidence/T06/test_indep.py`(독립 스크립트, 6 passed).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| (a) 저장값 없을 때 기기 테마 추종·언어 ko | E2E(R) | PASS | 새 컨텍스트 light/dark(locale en-US): data-theme light/dark, body 배경 rgb(255,255,255)/rgb(18,18,18), html lang 모두 ko, localStorage 비어 있음. 기기 테마 변경 즉시 추종, 수동 선택 우선 |
+| (b) 전환 즉시 반영 | E2E(R) | PASS | 테마·언어 버튼 클릭 직후 data-theme·lang·문구 변경(클릭 뒤 즉시 단언) |
+| (c) 새로고침 복원 | E2E(R) | PASS | reload 후 dark·en 유지, aria-pressed 복원 |
+| (d) 설정끼리 저장 독립 | E2E(R)+Unit(M) | PASS | 5키 `flowreader.*` 미리 쓰고 한 키 삭제→다른 설정 유지, lang='fr'(잘못됨)→lang만 ko, theme 유지. 테마 클릭 시 변경된 키는 theme 하나뿐 |
+
+| 검증 ID | 판정 | R/M | 근거 |
+|---|---|---|---|
+| Q-UI001-1 | PASS | R | 위 (a)(b)(c). pytest e2e `test_q_ui001_1_real_*` 단언이 해당 조건을 실제로 검증(밝기·배경 차이·reload·system 복귀) |
+| Q-UI002-1 | PASS | R | locale en-US에서도 ko. 영어 선택 후 3개 화면 모두 화면 텍스트·aria-label을 DOM에서 수집해 사전 en 값(en.ts 파싱)과 대조: 이탈 0, 한글은 자기 언어 표기 버튼 `한국어` 하나뿐. ko 쪽도 라틴 문자 하드코딩 0(FlowReader·English·PDF 제외). ko/en 키 집합 일치(독립 확인+vitest) |
+| Q-UI-INDEP-1 | PASS | R | setItem 예외·getItem 예외·localStorage getter 예외 3가지 모두 화면 적용, pageerror·콘솔 오류 0 (favicon 404 제외) |
+| Q-NF-A11Y-1 (일부) | PASS(일부) | R | 알림 영역 role=status aria-live=polite, 문구는 글자("한 열 읽기 화면"/"Original view screen"), aria-label도 선택 언어. 준비 중·완료·실패 실제 표시와 읽기 설정 조합 잘림은 T07·T11 NOT TESTED(사전 키만 존재) |
+| 390px 가로 넘침 | PASS | R | 세 화면 × ko/en에서 scrollWidth ≤ 390(추가로 320px도 320) |
+| Q-UI001-2·Q-UI002-2 | NOT TESTED | - | 읽던 위치·보기 모드·준비 구간 유지, parse 증가 0, PDF 본문 불변은 읽기 화면이 있어야 판정 가능: T07 이후. 글꼴·크기·줄 간격 UI·적용은 T11(저장소 로직만 M) |
+
+실행한 명령: `npm --prefix frontend test`(4파일 13 passed, M 가짜 localStorage, 파일 머리말에 M 표기), `pytest backend -m "not real"`(31 passed), `scripts/init_check.py`(FAIL 0, 보호 16개 해시 동일, DECISION 60개 7필드·Status·표↔본문 이상 없음), `npm --prefix frontend run build`(tsc -b 포함 성공), `pytest e2e`(6 passed), `pytest docs/evidence/T06/test_indep.py -s`(6 passed). 빌드 산출물 dist·tsbuildinfo는 삭제. `-m real`·`init_check --parser`는 backend 미변경(backend/app 파일 시각 T05 이전·git diff에 backend/app 없음)이라 생략.
+테스트 품질: e2e 5개에 skip·xfail 없음, 단언은 값 비교(배경 rgb, localStorage 전체 dict 일치, 문구 일치). 약한 단언 한 곳: `theme(pg) in ("light","dark")`(잘못된 값 후 기본 복귀)는 느슨하나 내 독립 스크립트가 보완. 잘림·중복 없음.
+금지 사항 점검: backend/app 변경 없음, conftest.py 시각 16:32 불변, 보호 16개 해시 동일, package.json 변경 없음(신규 의존성 없음), api/·reader/·original/·bookmarks/ 폴더 없음, 외부 호출 없음(요청 전부 127.0.0.1:5173), 파서 설정 변경 없음. 범위 밖 기능 없음(글꼴 UI 없음). 문서 제어 문자 없음. `%TEMP%\flowreader-*` 0개 유지, 8000·5173 리스너 종료 확인.
+의사결정 기록: DEC-058~061 모두 7필드·Status `확인 대기`·목록 표·부록 B 반영, '승인' 오기재 없음. 코드의 결정(기본값 system/ko, 저장 문자열 형식, 잘못된 값 개별 기본값, 저장 실패 시 조용히 무시, 라우터 없는 전환, 설정 머리글 상시, aria-live 문구·영어 번역)이 각 DEC에 대응됨. 누락 없음. 참고(경미, FAIL 아님): `error.generic`·`error.storage`·`status.*` 사전 키는 있으나 화면에 쓰이지 않음(DEC-059·061에 기재, T07에서 사용). 영어 번역은 PRD 작성자 검토 대기(DEC-061).
+NOT TESTED: 360px·실기기, Q-UI001-2·Q-UI002-2(T07), Q-NF-A11Y-1 상태 표시·잘림(T07·T11), 오류 문구의 실제 표시(T07 이후).
+Orchestrator에게: `done` 처리 가능. DEC-058~061 확인 대기(058·060·061 PRD 작성자, 059 사용자).
+
+### T07 · 라운드 1 · 전체: PARTIAL (FAIL 0, 이 작업 범위의 완료 조건 4개 전부 PASS. 연결 ID 중 T08·T09·T11 몫만 NOT TESTED)
+
+| 완료 조건·ID | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 샘플 열기 → "총 11쪽" (Q-FR001-1 화면) | E2E R | PASS | 독립 스크립트 `docs/evidence/T07/test_indep.py`: 실제 서버·Docling·시스템 Chrome 390px, "총 11쪽", POST는 `/documents`·`/segments` 각 1회, 로그 open 1·parse 1 |
+| 1–5쪽 표시 (Q-FR001-1, FR-002 쪽 표시) | E2E R | PASS | DOM 텍스트 블록 37개가 정답표 1–5쪽 37개와 순서·kind·쪽·공백 제거 text 전부 일치(불일치 idx []), 쪽 구분 "1쪽"~"5쪽" 5개와 모든 블록 `data-page`가 소속 쪽과 일치 |
+| 390px 본문 scrollWidth ≤ clientWidth (Q-FR002-2) | E2E R | PASS | 본문 차이 0, 문서·body scrollWidth 390, 390 밖으로 나간 요소 0 |
+| 그림 비율·캡션 바로 아래 (Q-FR002-3) | E2E R | PASS | 정답표 그림 쌍 fig-1(2쪽)·fig-2(4쪽): 비율 236x141, 237x141(원본과 동일), 캡션 간격 4px, 자식 순서 IMG→FIGCAPTION, 한 뷰포트 안 |
+| Q-FR001-3 화면 (비PDF·손상·암호화) | E2E R | PASS | ko·en 각각 코드별 사전 문구 정확 일치, "다른 파일 선택"/"Choose another file" 활성, 읽기 화면·`segment-status`·"준비 완료/ready" 없음, 비밀번호 입력 0, 영어 UI에 한글 없음 |
+| Q-FR001-3 no-text-layer | E2E R | PASS | 업로드 후 구간 422로 실패 표시(ko·en), 로그 이벤트 open→segment_request→parse_failed, `parse` 0 |
+| Q-NF-A11Y-1 상태 문구 | E2E R/M | PASS(준비 중·완료·실패 R) | 실제 변환 중 "1–5쪽 준비 중"이 열기 화면과 aria-live(role=status)에 글자로 보임(읽기 화면 미진입), 완료 "1–5쪽 준비 완료", 실패는 no-text-layer 422에서 R. 영어 전환 시 같은 문구가 영어로 바뀜. 두 테마 중 한 테마(어둡게) 후 글자 유지는 Generator e2e가 R로 확인, 나는 어둡게·밝게 전환 후 본문·상태 확인 |
+| Q-NF-A11Y-1 noTextPages 안내 | E2E R | PASS | 독립 생성한 3쪽 PDF(2쪽이 이미지 전용, `partial-notext.pdf`) 실제 업로드: 2쪽에만 안내(블록 0), 1·3쪽 블록 2개씩·안내 없음, 영어 문구 사전 일치. Generator의 M 테스트는 가짜 응답이며 이 R이 보완 |
+| Q-UI001-2·Q-UI002-2 읽기 화면 부분 | E2E R | PASS(부분) | 읽기 화면에서 어둡게+English → 밝게+한국어: 블록 id·kind·쪽·텍스트 동일(PDF 본문 불변), 추가 POST/`/segments` 요청 0, 로그 parse·segment_request·open·cache_hit 증가 0, 스크롤 상태(scrollY 2500)에서 기준 블록 위치 동일(브라우저 스크롤 고정) |
+| 하드코딩 문구 없음 | E2E R | PASS | 읽기·열기·오류 화면의 모든 텍스트 노드·aria-label·alt가 en 또는 ko 사전 값과 일치(예외: 구분점 "·"와 서버가 준 파일명), 영어 화면에 한글 0(`한국어` 버튼 제외). ko·en 키 집합 일치(T06 test와 동일 정규식 비교), 오류는 `data-code`로 사전 조회(서버 message 미사용, Generator M 테스트가 가짜 message 미표시를 확인) |
+| 금지 사항·범위 | Static | PASS | 아래 |
+
+실행한 명령 (저장소 루트)
+- `npm --prefix frontend test` → 8파일 40 passed(M)
+- `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q` → 31 passed
+- `backend/.venv/Scripts/python.exe scripts/init_check.py` → FAIL 0(OK 50·WARN 1·NOT BUILT 1·SKIP 1), 보호 16개 해시 동일, DECISION 63개·7필드·Status 유효·표↔본문 일치·'승인' 표기 정상
+- `npm --prefix frontend run build` → 성공(tsc -b 포함, 30 modules). 생성된 dist·tsbuildinfo는 삭제함
+- `backend/.venv/Scripts/python.exe -m pytest e2e -q` → 15 passed, 41.5s(실제 Docling 1회 포함 R 핵심 1건)
+- `PYTHONUTF8=1 backend/.venv/Scripts/python.exe -m pytest docs/evidence/T07/test_indep.py -q -s -p no:cacheprovider -c e2e/pytest.ini --rootdir .` → 3 passed(실제 변환 14.6s). 첫 실행은 내 스크립트의 cp949 출력 오류, 둘째는 "·"·파일명을 사전 외 문자열로 본 내 스크립트 오류로 실패했고 제품 결함이 아니어서 스크립트를 고쳐 재실행함
+- 생략: `pytest backend -m real`·`init_check --parser` — backend 파일이 T06 평가(17:25) 이후 변하지 않았고 파서 설정 불변이어서 영향 없음으로 보고 생략
+
+금지 사항 점검
+- backend/: 변경 없음(app·tests 모든 .py가 T06 평가 증거 시각 17:25보다 오래됨). `e2e/conftest.py` 16:32 불변, 보호 16개 해시 동일, package.json·lock·vite·tsconfig 15:57 불변(신규 의존성 없음)
+- 파서 설정(`do_ocr`, `generate_picture_images`, Docling 버전)·정답표 변경 없음. 외부 LLM·네트워크 호출 없음(브라우저 요청 전부 127.0.0.1:5173). 전체 PDF를 파서에 넘기는 새 경로 없음(구간 [1–5] 한 번)
+- 범위 밖 기능 없음: 원본 쪽 보기·PDF.js·출처 버튼·다음 구간·북마크·설정 적용 UI·샘플 읽기 버튼 모두 없음(원본 보기 화면은 T06의 자리표시 문구 그대로)
+- `%TEMP%\flowreader-*`: 전·후 0개, 새 폴더 없음
+- 의사결정 기록: DEC-062~064는 7필드·Status `확인 대기`(PRD 작성자)·목록 표·부록 B 반영, '승인' 오기재 없음. 코드의 쪽 표시 방식, noTextPages 문구, 그림 alt·로딩 실패, 파일명·총 쪽수, 오류 코드별 문구·영어 번역·서버 message 미표시, 자동 [1–5] 요청, 업로드 중 비활성·취소 없음, 확장자 사전 차단 없음(accept는 힌트), 준비 상태 문구가 각 DEC에 대응됨. 누락으로 FAIL 낼 항목 없음
+- 문서 제어 문자(\f, \b 등): docs·src·e2e에서 0건
+
+테스트 품질: e2e 9개는 skip·xfail 없음, 값 비교 단언(정답표 전수 대조, 문구 일치, 비율 ±1%, 간격 범위, 로그 증가 0). M 테스트(준비 중 가로채기, 구간 실패 parse_failed, 네트워크 오류, noTextPages)는 파일 머리말과 이름에 mock 표기가 있고 정직함. Generator의 R 핵심 1건 외에 R로 부족한 부분은 위 독립 스크립트가 메웠다. 지적(경미, FAIL 아님): `status.preparing/done/failed`·`error.storage` 사전 키는 여전히 화면에 쓰이지 않음(T06 평가에서 이미 지적, 코드 사용처 없음).
+
+한계(정직한 기록)
+- 설정을 바꿀 때 읽던 위치 유지: 설정 버튼이 머리글(문서 맨 위)에 있어 Playwright `click()`은 맨 위로 스크롤한다. 그래서 Generator e2e와 내 스크립트 모두 스크롤 없는 `dispatch_event("click")`을 썼다. 이 방식은 사용자가 버튼을 보려고 위로 올라간 뒤 바꾸는 실제 동작을 재현하지 않으며, 결과(위치 불변)는 "스크롤 위치에서 DOM 값만 바뀌면 브라우저가 앵커를 지킨다"는 것만 보여 준다. 사용자가 읽던 블록을 유지하는 앵커(UI-004·005 인수 기준 "읽던 블록 유지")는 PLAN상 T11 범위이므로 T11에서 판정해야 한다. 이번 판정은 "읽기 화면에서 테마·언어 변경 시 같은 블록·본문 불변·추가 요청 0·로그 증가 0"까지다.
+- 360px·실기기·Chrome 외 브라우저는 수행하지 않았다. 샘플 한 개의 결과다.
+- 새 파일을 고르면 이전 문서·구간 상태를 버린다는 동작은 DEC-064에 "메모리 상태로만 보관"만 있고 명시되지 않았다(경미한 관찰, FAIL 아님).
+
+NOT TESTED
+- Q-FR001-2·Q-FR002-4(원본 쪽 열기·출처, T08), Q-FR003·Q-FR004(T09·T10), UI-003~005 적용·글꼴·크기·줄 간격 조합의 잘림·겹침과 읽던 블록 앵커(T11), 360px·실기기(T12), `parse_failed`·network 표시의 R(실제 변환으로 만들 수 없어 M만), 새로고침 후 읽던 위치 복원(영속 이어읽기는 범위 밖).
+
+Orchestrator에게: T07 `done` 처리 가능(FAIL 없음, 완료 조건 4개 전부 직접 실행 PASS). 위 NOT TESTED는 해당 작업(T08·T09·T11·T12)에서 판정. DEC-062~064는 PRD 작성자 확인 대기. 증거: `docs/evidence/T07/`(test_indep.py, results.txt, reader_ko_390.png, partial_ko_390.png, make_partial_pdf.py).
+
+### T08 · 라운드 1 · 전체: PARTIAL (FAIL 0, 이 작업 완료 조건 3개 전부 PASS. 연결 ID 중 Q-UI-CACHE-1의 글꼴·크기·줄 간격은 T11 NOT TESTED)
+
+| 완료 조건·ID | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 정답표 그림 쌍(fig-2, 4쪽) "출처" → 정답표의 원본 쪽 (Q-FR001-2) | E2E R | PASS | 독립 `docs/evidence/T08/test_indep.py`(실제 서버·Docling·PDF.js·시스템 Chrome 390px): 버튼 "그림 출처 · 원본 4쪽 보기" → "원본 4쪽 (총 11쪽)", canvas `renderedPage`=4. pypdfium2 독립 렌더와 canvas 상관 4쪽 0.979(1·2·3·5·6쪽 0.38~0.58), 종횡비 0.7082 vs 0.707. 3쪽 문단도 3쪽 0.985 vs 4쪽 0.594 |
+| 복귀 시 같은 그림, 추가 parse 0 (Q-FR001-2) | E2E R | PASS | 복귀 후 img·캡션이 뷰포트 안(y 8~177, vh 844, 캡션이 그림 아래). 로그 parse·segment_request·open·cache_hit 증가 모두 0, 추가 POST·/segments·/documents 0, 요청 호스트는 127.0.0.1:5173뿐(워커도 로컬 `pdf.worker.min.mjs`) |
+| 텍스트층 없는 쪽은 원본 안내 (Q-FR002-4) | E2E R | PASS | Generator e2e(직접 만든 3쪽 PDF, 2쪽 이미지 전용 실제 업로드·Docling)를 내가 실행해 통과: 안내 쪽에 "원본 2쪽 보기" → 원본 2쪽 렌더(비어 있지 않음) → 복귀 시 안내 뷰포트 안, 로그 증가 0 |
+| Q-FR002-4 진입점(문단·그림 각 1건 이상) | E2E R | PASS | 읽기 블록 39개 중 제목 9/9·문단 26/26·그림 2/2에 진입 버튼, 버튼의 쪽 == 블록 쪽(예외는 캡션 2건: 그림 버튼이 담당). 예시 데이터 화면 아님(실제 변환) |
+| Q-UI-CACHE-1 (테마·언어 + 왕복) | E2E R | PASS(부분) | Generator e2e(내가 실행): 어둡게+English 후 문단 왕복, 원본 보기 중 한국어 전환, 같은 문단·테마 유지, parse·segment_request·open·cache_hit 0. 글꼴·크기·줄 간격: T11 NOT TESTED |
+| 확대 100~400%·넘침 0·화소 상한 | E2E R | PASS | 400%에서 canvas 1456x2059(2.99M ≤ 16M), 문서 scrollWidth 390. 150%에서 폭 ×1.5·컨테이너 안 가로 스크롤은 Generator e2e가 확인(실행 통과). 화소 상한 초과 경로(dpr 큰 환경)는 vitest M만 |
+| 오류 4종·재시도 | E2E M | PASS(M, 인수 증거 아님) | bad-page ko/en·워커 차단 시 load/render 안내·다시 시도·복귀(요청 가로채기). 인수 판정 항목 아님 |
+| 하드코딩 문구 없음 | Static+E2E R | PASS | ko·en 키 59개 동일, 원본·읽기·앱셸 코드에 한글 리터럴은 주석뿐, 영어 전환 시 원본 화면 텍스트·aria-label에 한글 0("Back to reading / Original page 4 of 11 / Zoom out / 400% / Zoom in / Fit to width") |
+| T07 e2e 단언 수정 | Static | PASS(주의 아래) | 아래 |
+| 설치 범위 | Static | PASS(사실 보고 아래) | 아래 |
+| 금지 사항·범위 | Static | PASS | 아래 |
+
+실행한 명령 (저장소 루트)
+- `npm --prefix frontend test` → 11파일 57 passed(M)
+- `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q` → 31 passed, 10 deselected
+- `backend/.venv/Scripts/python.exe scripts/init_check.py` → FAIL 0(OK 50·WARN 1·NOT BUILT 1·SKIP 1), 보호 16개 해시 동일, DECISION 67개·7필드·Status 유효·표↔본문 일치·'승인' 표기 정상(승인 7건은 기존)
+- `npm --prefix frontend run build` → 성공(tsc -b 포함, 36 modules). dist·tsbuildinfo는 삭제함
+- `backend/.venv/Scripts/python.exe -m pytest e2e -q --durations=0` → 19 passed, 41.95s(서버 모델 캐시 따뜻함, 실제 Docling 포함). collect 19개 = test_open_read 9(파라미터 포함)·test_original 4·test_settings 5·test_smoke 1
+- `PYTHONUTF8=1 backend/.venv/Scripts/python.exe -m pytest docs/evidence/T08/test_indep.py -q -s -p no:cacheprovider -c e2e/pytest.ini --rootdir .` → 1 passed, 43.5s(첫 실행 통과)
+- 생략: `pytest -m real`·`init_check --parser` — backend 파일이 모두 T07 평가(17:4x) 이전 시각(최신 test_documents.py 17:17, app 17:03)이고 파서 설정 불변이라 영향 없음으로 보고 생략
+
+T07 e2e 단언 수정 점검
+- T07 평가 시점의 원문 단언은 커밋되지 않아 복원할 수 없다(PROGRESS·T07.md에는 "원본 쪽 보기·출처 버튼 모두 없음"을 범위 밖 기능 부재 확인으로 기록). 지금 단언은 ① 안내 문단 안에는 button 0(유지) ② 같은 쪽 구분에 `open-original`이 있고 문구가 정확히 "원본 2쪽 보기"(T08로 기능이 생겨 부재 확인을 존재 확인으로 대체). 범위 밖 기능 부재 확인이라는 T07 의도는 T08 도입으로 성립하지 않게 되었고 단언은 더 구체적이다. 약화로 판정하지 않는다. 한계: 원문 비교는 불가(문서 기록에 근거).
+- 나머지 T07 e2e(37블록 정답표 대조, 390px 넘침, 그림 비율, 오류 경로)는 test_open_read.py 9개 그대로 통과. 테스트 개수 15 → 19(새 4개)는 collect와 일치
+
+설치 범위(사실 보고; 승인 범위 위반 여부는 Orchestrator·사용자 판단)
+- package.json dependencies에 `pdfjs-dist` `6.5.438`(정확 고정, ^~ 없음) 1개만 추가, devDependencies 변화 없음.
+- package-lock.json에 `pdfjs-dist` 외에 선택 의존성 `@napi-rs/canvas` 1.2.1과 플랫폼별 패키지 11개(android-arm64, darwin-arm64·x64, linux-arm-gnueabihf·arm64-gnu·arm64-musl·riscv64-gnu·x64-gnu·x64-musl, win32-arm64-msvc·x64-msvc)가 기록됨(총 13개 항목 추가).
+- **실제 설치됨**: `frontend/node_modules/@napi-rs/canvas`(208K)와 `@napi-rs/canvas-win32-x64-msvc`(37MB, `skia.win32-x64-msvc.node` 네이티브 바이너리 포함)가 존재. 다른 플랫폼 패키지는 설치되지 않음.
+- 브라우저 번들: 네이티브 바이너리·.node 파일은 포함되지 않음. 번들 `pdf-*.js`에 Node 전용 분기의 문자열 `createRequire(...)("@napi-rs/canvas")`만 있고 브라우저에서 실행되지 않음(e2e 요청은 127.0.0.1만).
+- `~/AppData/Local/ms-playwright`는 Dec 2 기존 폴더 `b`만(변화 없음, 번들 Chromium 신규 없음). backend/.venv 변경 시각 14:52(변화 없음). Python 패키지·다른 npm 패키지 신규 설치 없음(lock에서 새 항목은 위 13개 + pdfjs-dist뿐).
+
+금지 사항 점검
+- backend/: 변경 없음(app·tests 시각이 T07 평가 이전). `e2e/conftest.py` 16:32 불변, 보호 16개 해시 동일(정답표·샘플·원고 포함), vite.config·tsconfig 불변. 파서 설정·Docling 버전 변경 없음.
+- 외부 LLM·네트워크: 프런트 소스에 외부 URL·CDN 없음, 네트워크 로그 127.0.0.1만. 전체 PDF를 파서에 넘기는 새 경로 없음(`File`은 브라우저 PDF.js에만 전달).
+- 범위 밖 기능 없음: 다음 구간·북마크·글꼴/크기/줄 간격 UI 없음, 쪽 이동 컨트롤 없음(DEC-066에 기록).
+- 테스트 품질: skip·xfail 없음, 쪽 번호·`data-rendered-page`·화소·로그 증가 0 단언 값 비교. 지적(경미): R 테스트의 `count(before,"parse") == 1`은 같은 세션에서 샘플 parse가 1회라는 가정(C-09 규칙과 일치, 전체·개별 모두 통과). M 테스트는 이름에 mock 표기, 정직함. 가짜 PDF 엔진 vitest는 M.
+- 의사결정 기록: DEC-065~068 모두 7필드, Status `확인 대기`, 목록 표(91~94행)·부록 B(763~766행) 반영, '승인' 오기재 없음. 진입 버튼 모양·위치·복귀 우선순위·hidden 유지·확대 단계·화소 상한·쪽 이동 없음·cmap/표준 글꼴 미번들 한계(DEC-066)·PDF.js 버전·번들 워커·동적 로드·선택 의존성(DEC-067)·오류 4종·원본 보기 중 테마·언어(DEC-068)가 대응됨. 누락으로 FAIL 낼 항목 없음.
+- COMPOUND: 구현 보고에 "COMPOUND 확인함"과 C-01·03·05·06·07, C-09 신규 기재. C-09 내용은 사실(로그 누적 절대값 단언 → 전체 실행에서만 실패)이고 규칙이 같은 문제를 막음(시작 스냅샷 대비 차이). 항목 수 9(≤15). C-01 개수 비교: e2e 15→19 일치. 문서 제어 문자 0건. 실행 후 `%TEMP%\flowreader-*` 0개, 8000·5173 LISTEN 없음.
+
+NOT TESTED
+- Q-UI-CACHE-1의 글꼴·크기·줄 간격(UI 없음, T11), 새로고침 후 복원(범위 밖), 360px·실기기·핀치·큰 dpr의 화소 상한 실동작(T12 또는 해당 작업), 메뉴 "원본 보기" 경로의 R(vitest M만, Generator가 밝힌 대로), Q-FR004·Q-FR003(T09·T10).
+
+Orchestrator에게: T08 `done` 처리 가능(FAIL 없음, 완료 조건 3개 직접 실행 PASS). 확인 필요: (1) `@napi-rs/canvas`와 win32 네이티브 바이너리 37MB가 승인된 "pdfjs-dist 하나" 설치에 선택 의존성으로 딸려 설치됨 - 허용 범위인지 사용자 판단, (2) DEC-065~068 PRD 작성자 확인 대기. 증거: `docs/evidence/T08/`(test_indep.py, results.txt, original_p4_390.png).
+
 ## 블로커·열린 항목
 
 - 현재 블로커 없음.
@@ -174,6 +376,10 @@ Orchestrator에게: `done` 처리 가능. DEC-047은 사용자 확인 대기. `%
 
 ## 변경 기록
 
+- 2026-12-09: T08 done. Generator 1회 → Evaluator 라운드 1(완료 조건 3개 PASS, FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-065~068 + 보충 DEC-069(pdfjs-dist 선택 의존성) 확인 대기. `COMPOUND.md`에 C-09(Generator 작성)·C-10 추가, 규칙 첫 적용에서 Generator가 "COMPOUND 확인함"을 보고. 사용자 지시로 T08까지 진행 후 커밋하고 T09는 착수하지 않음. 테스트 재실행은 하지 않음(규칙).
+- 2026-12-09: T07 done. Generator 1회 → Evaluator 라운드 1(FAIL 0, 연결 ID 일부 NOT TESTED). 새 의사결정 DEC-062~064 확인 대기. Evaluator의 경미한 관찰(새 파일 선택 시 이전 상태 폐기가 DEC에 없음)은 규칙상 기록 누락이므로 코드 변경 없이 DEC-064에 보충. 이 작업부터 `docs/COMPOUND.md` 규칙이 적용(T07 Generator는 파일 생성 전에 끝나 해당 줄 없음). 테스트 재실행은 하지 않음(규칙).
+- 2026-12-09: T06 done. Generator 1회 → Evaluator 라운드 1 PASS(FAIL 없음). 새 의사결정 DEC-058~061 확인 대기. 프런트: vitest 13개, e2e 6개, `npm run build` 성공 확인(T03에서 미실행이던 build 해소).
+- 2026-12-09: T05 done. Generator → Evaluator 라운드 1 FAIL(F1 T04 테스트 재작성 약화, F2 DEC 누락) → Generator 재작업 → 라운드 2 PASS. 새 의사결정 DEC-048~057 모두 확인 대기(049·051은 사용자가 임시안 진행 승인). ARCHITECTURE §4·§5를 실제 코드에 맞게 갱신. 테스트를 unit(`-m "not real"`)/real로 분리, 변환기 세션당 1회 초기화·구간 결과 공유로 real 변환 호출 약 10→5회. 잔존 임시 폴더 1개 삭제. git 첫 커밋(d0903b4)·보호 파일 바이트 보존 수정(a6de324) 이후 변경분은 미커밋.
 - 2026-12-09: T04a done. 사용자 지시로 T05 앞에 추가한 작업. Generator 1회 → Evaluator 라운드 1 PASS. 새 의사결정 DEC-047(확인 대기). 임시 폴더 `%TEMP%\flowreader-*`는 사용자 승인("지워도 될 것 같아")으로 이전 4개와 재현 때 생긴 1개를 Orchestrator가 삭제, 지금 0개. 보완: `DECISION.md` 백스페이스 문자 1개 수정, `scripts/baseline.sha256` 줄바꿈 CRLF→LF.
 - 2026-12-09: T04 done. Generator 1회 → Evaluator 라운드 1 PASS. 새 의사결정 DEC-039~046 모두 확인 대기. 보완: DEC-046 추가, ARCHITECTURE §5 갱신.
 - 2026-12-09: 평가 기록 절 추가. Evaluator의 평가를 `PROGRESS.md`에도 작업·라운드별로 남기도록 규칙 변경, T03 평가를 이관.

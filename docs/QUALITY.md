@@ -92,5 +92,25 @@
 | Q-FR001-3 (서버측만) | R | - | PASS | docs/evidence/T04/manual.txt | 텍스트층 없음 안내·화면 오류 문구는 T05·T07, NOT TESTED |
 | Q-FR003-2 (open 부분만) | R | - | PASS | docs/evidence/T04/graceful.txt | parse 쪽수 검증은 T05, NOT TESTED |
 | Q-NF-SEC-1 (open 로그만) | R | - | PASS | docs/evidence/T04/manual.txt | parse 이벤트·샘플 출처는 T05·T12, NOT TESTED |
+| Q-FR002-1 (PY, 전부) | R | - | PASS | docs/evidence/T05/independent_check.txt | 새 uvicorn, [1–5] 39·[6–10] 34·[11] 3·[6–11] 37 전수 일치. 화면은 T07 (T05 R1 전체는 FAIL: 테스트 약화·DEC 누락, 제품 동작 아님) |
+| Q-FR003-1·2·3·4 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check.txt | processedPages·11쪽 parse 0·cache_hit·[11–15]→[11]. 실패 주입 R은 pytest real 래퍼(출력은 메모). PW는 T09 NOT TESTED |
+| Q-NF-SCALE-1 | R | - | PASS | docs/evidence/T05/independent_check.txt | range_invalid 400 20종(정수 아님·범위·본문 오류), 초과 범위 자름 |
+| Q-NF-STAB-1 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check2.txt | 실제 어댑터 동시 2요청 parse 1·cache_hit 1. PW는 T09 NOT TESTED |
+| Q-NF-DATA-1 (PY 부분) | R | - | PASS | docs/evidence/T05/independent_check2.txt | parserVersion 변경 시 miss. 문서 격리는 M(NOT TESTED as R) |
+| Q-NF-SEC-1 (parse 로그 부분) | R | - | PASS | docs/evidence/T05/independent_check.txt | 키 ⊆ 13, 파일 이름·경로 없음. 샘플 출처는 T12 NOT TESTED |
+| Q-FR001-3 (no_text_layer 서버) | R | - | PASS | docs/evidence/T05/independent_check.txt | 422, parse 0. 화면은 T07·T08 NOT TESTED |
+| Q-UI001-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py, e2e/test_settings.py | 기기 테마 추종·수동 즉시·새로고침 복원. 읽던 위치 유지(-2)는 T07 NOT TESTED |
+| Q-UI002-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py | 기본 ko(en-US에서도), 영어 선택 시 문구·aria-label·aria-live가 사전 en과 일치. 상태·오류 문구의 실제 표시는 T07 NOT TESTED |
+| Q-UI-INDEP-1 | R | 390 | PASS | docs/evidence/T06/test_indep.py | 5키 독립, 잘못된 값 개별 처리, 저장 차단 3종에서 화면 적용·오류 0. 글꼴·크기·줄 간격 UI는 T11 NOT TESTED |
+| Q-NF-A11Y-1 (알림 영역만) | R | 390 | PASS | docs/evidence/T06/test_indep.py | role=status 글자 알림·선택 언어. 준비·완료·실패 표시·잘림은 T07·T11 NOT TESTED |
+| Q-FR001-1 (화면) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 샘플 업로드 → "총 11쪽", 1–5쪽 텍스트 블록 37개가 정답표와 순서·쪽·text 일치, parse 1. 원본 쪽 열기는 T08 NOT TESTED |
+| Q-FR001-3 (화면) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 비PDF·손상·암호화·no-text-layer: ko·en 문구, "다른 파일 선택", 읽기 화면·준비 완료 없음, 비밀번호 입력 0, no-text-layer parse 0. noTextPages 안내는 이미지 전용 쪽 포함 PDF로 R. 원본 안내 버튼은 T08 NOT TESTED |
+| Q-FR002-2 | R | 390 | PASS | docs/evidence/T07/test_indep.py | 본문 scrollWidth-clientWidth 0, 문서 390, 390 밖 요소 0 |
+| Q-FR002-3 | R | 390 | PASS | docs/evidence/T07/test_indep.py | fig-1(2쪽)·fig-2(4쪽) 비율 원본과 동일, 캡션 간격 4px, IMG→FIGCAPTION, 같은 뷰포트 |
+| Q-NF-A11Y-1 (준비 중·완료·실패) | R | 390 | PASS | docs/evidence/T07/test_indep.py | 실제 변환 중 "1–5쪽 준비 중"·완료·no-text 실패가 글자와 aria-live(ko·en)로 표시. 읽기 설정 조합 잘림은 T11 NOT TESTED, 360px NOT TESTED |
+| Q-UI001-2·Q-UI002-2 (읽기 화면) | R | 390 | PASS(부분) | docs/evidence/T07/test_indep.py | 테마·언어 변경 시 블록·본문 불변, 추가 요청 0, 로그 증가 0. 설정 버튼이 머리글이라 dispatch_event 사용: 사용자 실제 스크롤-변경의 읽던 블록 앵커는 T11 NOT TESTED |
+| Q-FR001-2 | R | 390 | PASS | docs/evidence/T08/test_indep.py | fig-2 출처 → "원본 4쪽", PDF.js 렌더 4쪽(pdfium 독립 렌더 상관 0.979, 다른 쪽 ≤0.58), 복귀 후 그림·캡션 뷰포트 안, parse·segment_request·open·cache_hit 증가 0, 요청 127.0.0.1만 |
+| Q-FR002-4 | R | 390 | PASS | docs/evidence/T08/test_indep.py, e2e/test_original.py | 제목 9·문단 26·그림 2 전부 진입 버튼·쪽 일치, 텍스트층 없는 쪽(직접 만든 PDF)의 안내에서 원본 2쪽 → 복귀 시 안내 보임 |
+| Q-UI-CACHE-1 (테마·언어·원본 왕복) | R | 390 | PASS(부분) | e2e/test_original.py | 테마·언어 변경 후 원본 왕복 같은 블록·parse 0. 글꼴·크기·줄 간격은 T11 NOT TESTED |
 
 360px·실기기는 별도 열을 추가해 기록한다. 아직 어떤 항목도 실행하지 않았다.

@@ -32,6 +32,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 | `docs/PLAN.md` | 작업 T01~T13, 순서, 완료 조건, Must↔작업↔검증 추적 |
 | `docs/QUALITY.md` | FR/UI/비기능 검증 기준, Real/Mock 구분, 결과 기록 |
 | `docs/PROGRESS.md` | 작업 상태 (WIP=1) |
+| `docs/COMPOUND.md` | 교훈 모음(같은 실수 방지). **Generator는 모든 개발 시작 전 먼저 읽는다(필수).** FAIL 때 Evaluator가 문제·원인을 추가하고 Generator가 해결·규칙을 채움. 15개 상한 |
 | `docs/DECISION.md` | 의사결정 기록(DEC-nnn): PRD의 모호·누락·충돌, 임의 결정, PRD 작성자 확인 요청. 형식은 문서 0절 |
 | `.claude/agents/` | Planner·Generator·Evaluator subagent 정의 |
 | `docs/tasks/` | 작업별 지시서·구현 보고·평가 결과 (Planner가 생성) |
@@ -46,7 +47,7 @@ FlowReader — 모바일 기술 PDF 리더 (NVIDIA AI Agent Bootcamp 개인 프�
 
 - 초기 상태 점검(읽기 전용): `powershell -ExecutionPolicy Bypass -File scripts/init.ps1` 또는 `backend/.venv/Scripts/python.exe scripts/init_check.py`
 - 파서 검증 재현 포함: 위 명령에 `-Parser` / `--parser` 추가 (모델이 있으면 약 30초)
-- 새 작업 착수 전과 `done` 처리 전에 실행해 `FAIL 0`인지 확인한다. 출력의 `NOT BUILT`는 아직 만들지 않은 T03 이후 환경이라 정상이다.
+- Evaluator가 작업마다 실행한다(빠른 회귀). Orchestrator는 Evaluator가 PASS를 준 뒤 이 점검이나 테스트를 다시 돌리지 않는다. 출력의 `NOT BUILT`는 아직 만들지 않은 T03 이후 환경이라 정상이다.
 
 T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드 `127.0.0.1:8000`, 프런트 dev `127.0.0.1:5173`이며 `/api`는 8000으로 프록시):
 - 백엔드 실행: `backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`
@@ -69,14 +70,14 @@ T03에서 확정한 명령 (PowerShell, 저장소 루트에서 실행. 백엔드
 워크플로우: Planner → Generator → Evaluator (작업 1개씩, WIP=1. Planner는 아래 조건일 때만 호출)
 0. **정본**: `PLAN.md`의 작업 순서와 완료 조건. 비용 절감을 이유로 줄이거나 바꾸지 않는다.
 1. **착수**: Orchestrator가 `PROGRESS.md`에서 다음 `todo`(선행 작업이 `done`)를 `in_progress`로 바꾼다. 아래 "Planner 호출 조건"에 해당할 때만 Planner를 먼저 부른다. 호출 전에 `PLAN.md`의 해당 작업을 보고, 설치·네트워크·미확정 핵심 결정처럼 사용자 승인이 필요한 것이 분명하면 Orchestrator가 먼저 묻는다.
-2. **Generator**: `PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `QUALITY.md`의 해당 ID, `ARCHITECTURE.md`의 해당 절, 관련 `DEC`만 직접 읽고 구현한다. Planner 지시서(`docs/tasks/<ID>.md`)가 있으면 그 범위를 따른다. 착수 후 승인 필요 항목을 발견하면 멈추고 보고한다.
+2. **Generator**: 가장 먼저 `docs/COMPOUND.md`를 읽는다(필수). 그다음 `PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `QUALITY.md`의 해당 ID, `ARCHITECTURE.md`의 해당 절, 관련 `DEC`만 직접 읽고 구현한다. Planner 지시서(`docs/tasks/<ID>.md`)가 있으면 그 범위를 따른다. 착수 후 승인 필요 항목을 발견하면 멈추고 보고한다.
 3. **Evaluator**: 독립 검증. Generator의 보고를 주지 않고 작업 ID만 준다. 검증 범위는 아래 "검증 범위". 결과는 `docs/PROGRESS.md`의 "평가 기록 (Evaluator)" 절(정본, 라운드별)에 기록한다.
 4. **FAIL이면 수정·재검증 루프** (같은 작업, 상태는 `in_progress` 유지):
    - Orchestrator가 Evaluator의 FAIL 항목과 수정 요구사항을 Generator에게 그대로 전달한다.
    - Generator는 FAIL 항목만 고치고 `구현 보고`에 라운드를 추가한다(범위 확장 금지).
    - Evaluator가 FAIL이었던 항목과 영향받는 회귀 검사를 다시 실행해 판정을 갱신한다.
    - 같은 작업이 3회 FAIL이면 루프를 멈추고 원인·선택지를 사용자에게 보고한다. 설계가 틀렸을 가능성이 있으면 Planner를 부른다.
-5. **PASS 이후에만** Orchestrator가 `PROGRESS.md`에서 해당 작업을 `done`으로 바꾼다. 전체 PASS는 모든 완료 조건이 PASS일 때만이며, FAIL이나 NOT TESTED가 하나라도 있으면 `done`이 아니다(NOT TESTED는 사용자에게 알린다). `done` 직전에 Orchestrator는 ① 그 작업에서 생긴 결정이 `DECISION.md`에 기록되었는지(Evaluator의 "의사결정 기록 점검" 포함), ② 새 `확인 대기` 항목을 사용자에게 알렸는지 확인한다.
+5. **PASS 이후에만** Orchestrator가 `PROGRESS.md`에서 해당 작업을 `done`으로 바꾼다. 전체 PASS는 모든 완료 조건이 PASS일 때만이며, FAIL이나 NOT TESTED가 하나라도 있으면 `done`이 아니다(NOT TESTED는 사용자에게 알린다). `done` 직전에 Orchestrator는 Evaluator의 평가 기록을 **읽어서** ① 전체 PASS인지, ② 의사결정 기록 점검이 통과했는지 확인하고 ③ 새 `확인 대기` 항목을 사용자에게 알린다. **테스트·`init_check`·e2e를 다시 돌리지 않는다**(Evaluator가 이미 돌렸다). 다시 돌려야 할 구체적 의심이 있을 때만 예외로 하고 사용자에게 이유를 말한다.
 6. `done` 직후 Orchestrator가 1로 돌아가 다음 작업으로 이동한다(Planner 호출은 조건에 해당할 때만). 사용자 승인이 필요한 항목이 있으면 묻고 기다린다. 한 작업이 `done`이 되기 전에 다음 작업을 시작하지 않는다.
 
 **Planner 호출 조건** (아래에 해당하지 않으면 부르지 않는다)

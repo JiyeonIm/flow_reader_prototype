@@ -193,5 +193,8 @@ def test_q_nf_sec_1_real_cleanup_on_shutdown_leaves_no_temp_dir():
         assert session is not None and session.is_dir()
         r, _ = _upload(c, SAMPLES / "sample-11p.pdf")
         assert r.status_code == 201
+        doc_dir = session / r.json()["documentId"]
+        assert (doc_dir / "source.pdf").is_file()
+        assert (doc_dir / "convert.log.jsonl").is_file()
     assert not session.exists()
     assert {p.name for p in tmp.glob("flowreader-*")} == before

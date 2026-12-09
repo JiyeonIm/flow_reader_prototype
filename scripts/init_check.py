@@ -122,7 +122,7 @@ def check_git():
 
 # ---------------------------------------------------------------- 3. 파일·문서
 REQUIRED = ["CLAUDE.md", "docs/PRD.pdf", "flow_reader.pdf", "docs/ARCHITECTURE.md", "docs/PLAN.md", "docs/QUALITY.md",
-            "docs/PROGRESS.md", "docs/DECISION.md", ".claude/agents/planner.md", ".claude/agents/generator.md",
+            "docs/PROGRESS.md", "docs/DECISION.md", "docs/COMPOUND.md", ".claude/agents/planner.md", ".claude/agents/generator.md",
             ".claude/agents/evaluator.md", "samples/sample-11p.pdf", "samples/sample-11p.answer.json", "samples/source/manuscript.json",
             "samples/README.md", "spike/s1_docling.py", "spike/out/compare_1_5.json", "spike/out/compare_6_10.json",
             "spike/out/compare_11_11.json", "scripts/init_check.py", "scripts/parser_repro.py"]
@@ -183,7 +183,7 @@ def check_docs():
     need = {"Planner → Generator → Evaluator": "워크플로우 순서", "WIP=1": "WIP=1", "3회 FAIL": "3회 FAIL 규칙", "PASS 이후에만": "PASS 이후에만 done"}
     miss = [v for k, v in need.items() if k not in claude]
     say("FAIL" if miss else "OK", f"CLAUDE.md 워크플로우 규칙 {'누락: ' + str(miss) if miss else '4종 모두 명시'}")
-    for a, must in (("planner", ["in_progress", "구현 코드"]), ("generator", ["재작업", "Docling"]), ("evaluator", ["NOT TESTED", "라운드"])):
+    for a, must in (("planner", ["in_progress", "구현 코드"]), ("generator", ["재작업", "Docling", "COMPOUND"]), ("evaluator", ["NOT TESTED", "라운드"])):
         t = read(f".claude/agents/{a}.md")
         fm = re.match(r"---\n(.*?)\n---", t, re.S)
         ok = bool(fm) and f"name: {a}" in fm.group(1) and "tools:" in fm.group(1) and all(m in t for m in must)

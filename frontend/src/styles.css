@@ -1,0 +1,32 @@
+:root, :root[data-theme="light"] { --bg: #ffffff; --fg: #1a1a1a; --muted: #555; --border: #bbb; --accent: #0b57d0; }
+:root[data-theme="dark"] { --bg: #121212; --fg: #ececec; --muted: #b0b0b0; --border: #555; --accent: #8ab4f8; color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+.app { padding: 8px 12px; max-width: 100%; overflow-wrap: anywhere; }
+.app-header h1 { font-size: 20px; margin: 4px 0; }
+.settings { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+button { min-height: 44px; padding: 0 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+button[aria-pressed="true"], button[aria-current="page"] { border: 2px solid var(--accent); font-weight: 700; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.live { min-height: 1.4em; color: var(--muted); font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+button:disabled { opacity: 0.6; }
+[data-testid="open-error"] { border: 2px solid var(--accent); border-radius: 6px; padding: 8px; }
+.reader { font-size: 18px; line-height: 1.6; }
+.reader h3 { font-size: 1.15em; line-height: 1.4; margin: 1em 0 0.4em; }
+.reader p { margin: 0.6em 0; }
+.page { border-top: 1px solid var(--border); margin-top: 12px; }
+.page-mark, .notext { color: var(--muted); font-size: 14px; margin: 6px 0; }
+.notext { border: 1px dashed var(--border); border-radius: 6px; padding: 6px 8px; }
+.fig { margin: 1em 0; padding: 0; }
+.fig img { display: block; max-width: 100%; height: auto; }
+.fig figcaption, .reader .caption { font-size: 0.9em; line-height: 1.5; margin-top: 4px; }
+.reader [data-block-id], .reader .page { scroll-margin-top: 8px; }
+.orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); }
+.original { margin-top: 8px; }
+.orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.orig-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--border); }
+.orig-scroll canvas { display: block; background: #fff; }
+[data-testid="original-error"], [data-testid="original-loading"] { margin: 6px 0; padding: 8px; border: 2px solid var(--accent); border-radius: 6px; }
+[data-testid="original-loading"] { border-style: dashed; }

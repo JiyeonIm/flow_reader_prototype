@@ -1,0 +1,91 @@
+import { Fragment, useState } from "react";
+import { assetUrl } from "../api/client";
+import type { Segment } from "../api/types";
+import { useT } from "../i18n";
+import type { Entry } from "../original/roundtrip";
+import { buildPages, type Item } from "./model";
+
+type OpenOriginal = (entry: Entry) => void;
+
+/** 원본 쪽 보기 진입 버튼. 블록 요소 밖(바로 뒤 형제)에 둬서 블록 텍스트·구조를 바꾸지 않는다(DEC-065). */
+function OriginalButton({ entry, label, preview, kind, onOpen }: { entry: Entry; label: string; preview?: string; kind: string; onOpen: OpenOriginal }) {
+  return (
+    <button type="button" className="orig-btn" data-testid="open-original" data-entry-kind={kind} data-for-block={entry.blockId ?? undefined} data-page={entry.page} aria-label={preview ? `${label}: ${preview}` : undefined} onClick={() => onOpen(entry)}>
+      {label}
+    </button>
+  );
+}
+
+const preview = (s?: string) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
+
+function Figure({ documentId, item, onOpen }: { documentId: string; item: Extract<Item, { type: "figure" }>; onOpen?: OpenOriginal }) {
+  const t = useT();
+  const [failed, setFailed] = useState(false);
+  const { block, caption } = item;
+  return (
+    <>
+    <figure className="fig" data-block-id={block.blockId} data-kind="figure" data-page={block.page}>
+      {block.assetId && !failed ? (
+        <img src={assetUrl(documentId, block.assetId)} alt={t("reader.figure.alt", { page: String(block.page) })} onError={() => setFailed(true)} />
+      ) : (
+        <p className="fig-error" data-testid="figure-error">
+          {t("reader.figure.error")}
+        </p>
+      )}
+      {caption && (
+        <figcaption data-block-id={caption.blockId} data-kind="caption" data-page={caption.page}>
+          {caption.text}
+        </figcaption>
+      )}
+    </figure>
+    {onOpen && <OriginalButton entry={{ page: block.page, blockId: block.blockId }} label={t("reader.original.figure", { page: String(block.page) })} kind="figure" onOpen={onOpen} />}
+    </>
+  );
+}
+
+/** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
+export function ReaderView({ segment, onOpenOriginal }: { segment: Segment; onOpenOriginal?: OpenOriginal }) {
+  const t = useT();
+  const pages = buildPages(segment);
+  return (
+    <div className="reader" data-testid="reader-body">
+      {pages.map((g) => (
+        <section key={g.page} className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
+          <p className="page-mark" data-testid="page-mark">
+            {t("reader.page", { page: String(g.page) })}
+          </p>
+          {g.noText && (
+            <p className="notext" data-testid="no-text-notice">
+              {t("reader.noText")}
+            </p>
+          )}
+          {g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null }} label={t("reader.original.page", { page: String(g.page) })} kind="no-text" onOpen={onOpenOriginal} />}
+          {g.items.map((it) => {
+            const b = it.block;
+            if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} onOpen={onOpenOriginal} />;
+            const open = onOpenOriginal && (
+              <OriginalButton entry={{ page: b.page, blockId: b.blockId }} label={t("reader.original.page", { page: String(b.page) })} preview={preview(b.text)} kind={it.type} onOpen={onOpenOriginal} />
+            );
+            if (it.type === "heading")
+              return (
+                <Fragment key={b.blockId}>
+                  <h3 data-block-id={b.blockId} data-kind="heading" data-page={b.page}>
+                    {b.text}
+                  </h3>
+                  {open}
+                </Fragment>
+              );
+            return (
+              <Fragment key={b.blockId}>
+                <p className={it.type === "caption" ? "caption" : undefined} data-block-id={b.blockId} data-kind={it.type} data-page={b.page}>
+                  {b.text}
+                </p>
+                {open}
+              </Fragment>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 너는 FlowReader의 **Generator**다. `PLAN.md`가 정의한 작업 **하나**(Planner 지시서가 있으면 그 범위)만 구현한다. 합격 판정은 하지 않는다 — 그건 Evaluator의 몫이다. 메인 에이전트는 Orchestrator다.
 
 ## 시작 전 확인 (하나라도 어긋나면 멈추고 보고)
+0. **`docs/COMPOUND.md`를 가장 먼저 읽는다 (모든 개발 시작 전 필수, 건너뛰지 않는다).** 이전에 겪은 문제와 해결 규칙이 들어 있다. 각 항목의 `규칙`을 이번 작업에서 그대로 지킨다. 구현 보고에 "COMPOUND 확인함"과 이번 작업에 해당한 항목 ID(없으면 "해당 없음")를 한 줄로 적는다.
 1. `docs/PROGRESS.md`의 `in_progress` 작업이 정확히 하나이고, 호출 때 받은 작업 ID와 같다.
 2. `docs/PLAN.md`의 해당 작업(내용·완료 조건·연결 검증 ID), `docs/QUALITY.md`의 해당 ID, `docs/ARCHITECTURE.md`의 해당 절, 관련 `docs/DECISION.md` 항목, `CLAUDE.md`를 읽었다. 필요한 부분만 읽는다(전체 재독 불필요). `docs/tasks/<작업ID>.md` 지시서가 있으면 함께 읽고 그 범위를 따른다. 없는 것은 문제가 아니다.
 3. 완료 조건이 `PLAN.md`만으로 구현할 수 없을 만큼 불명확하거나 `ARCHITECTURE.md`와 어긋나면 멈추고 "Planner 필요"라고 보고한다(임의로 설계하지 않는다).
@@ -34,6 +35,7 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 - 보고(`구현 보고`)에 이번에 추가한 DEC ID를 한 줄씩 적는다. 없으면 "새 의사결정 없음".
 
 ## 재작업 (Evaluator가 FAIL을 반환한 경우)
+- Evaluator가 `docs/COMPOUND.md`에 추가한 해당 FAIL 항목의 `해결`·`규칙`을 채운다. 재작업을 마치면 같은 문제를 앞으로 피할 한두 줄 규칙을 쓴다(Generator가 스스로 발견한 실수도 새 항목으로 추가). 15개 상한을 지키고 길게 쓰지 않는다.
 - Orchestrator가 전달한 FAIL 항목과 수정 요구사항만 고친다. 이미 PASS인 부분과 범위를 건드리지 않는다.
 - FAIL을 피하려고 테스트를 약하게 바꾸거나 건너뛰게 하지 않는다. 테스트가 틀렸다고 판단하면 고치지 말고 근거와 함께 보고한다.
 - 고친 뒤 `구현 보고`에 `### 재작업 N` 절을 추가한다 (고친 FAIL 항목, 변경 파일, 다시 돌린 명령과 결과). 같은 보고 형식 중 변경된 것만 쓴다.
