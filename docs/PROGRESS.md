@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T11a(구간 변환 대기 표시, `docs/tasks/T11a.md`) done, 2026-12-10. 다음은 T11(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T11 읽기 설정 3종 done(2026-12-10). 다음은 T12(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -41,7 +41,7 @@
 | T10 | 문단 북마크 | done | Q-FR004-1~3 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0. 설정 변경 후 같은 문단은 설정 UI가 T11이라 저장 키 방식 부분 판정. 신규 DEC-072~074. 상세는 평가 기록 |
 | T08a | 원본 보기 쪽 이동 `<` `>` (T08 후속, 문단 버튼 유지) | done | Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1 | 사용자 지시(2026-12-10 방향 변경: 진입 버튼 유지, 도구줄 없음). T11보다 먼저. 지시서 `docs/tasks/T08a.md`(미완 수정 정리 포함), DEC-075·076 |
 | T11a | 구간 변환 대기 표시 (불확정 막대 + 글자) | done | Q-NF-A11Y-1, Q-UI-CACHE-1, Q-FR003-1~4(회귀) | 사용자 지시(2026-12-10). T11 앞. 지시서 `docs/tasks/T11a.md`, DEC-077~079. 프런트만 |
-| T11 | 읽기 설정 3종 | todo | Q-UI003~005 | |
+| T11 | 읽기 설정 3종 | done | Q-UI003~005 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0(40조합×ko/en×라이트/다크 390px 잘림·겹침 0, 앵커 오차 2px 이하). 신규 DEC-082~085. 360px·실기기는 T12 NOT TESTED. 상세는 평가 기록 |
 | T12 | 통합 QA | todo | 전체 | |
 | T13 | 기능 동결·인계 | todo | Q-NF-OPS-1 | |
 
@@ -462,6 +462,28 @@ T09·T10 회귀: SegmentPanel·북마크 CSS·ReaderView bm 버튼 존재, test_
 참고: init_check WARN은 기준점에 없는 `samples/[CV] 04. Segmentation, Pose.pdf`(미추적, 이 작업 산출물 아님·사용자 파일로 추정)와 venv 공유.
 
 NOT TESTED: reduced-motion 정지 줄무늬가 "움직임 없는 대기"로 읽히는지(사람 검토 필요; 자동 판정은 animationName none·글자·gradient까지). 360px·실기기.
+
+### T11 · 라운드 1 · 전체: PASS (NOT TESTED 부분 있음: 360px·실기기, T12 몫)
+
+| 완료 조건 / ID | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 40조합(2글꼴×5크기×4줄간격)×ko/en×밝게/어둡게 390px 가로 넘침 0·잘림·겹침 없음 (Q-UI005-2) | E2E R | PASS | `e2e/test_t11_reading_settings.py` 4개 파라미터 통과(페이지·body scrollWidth<=390, 요소 이탈·잘림·쌍별 교차·패널 잘림 0, 24px·2.0 포함, 맨 아래 고정 버튼이 마지막 버튼을 가리지 않음) |
+| 변경 중 같은 블록 유지 (Q-UI004-2) | E2E R | PASS | 4쪽 문단(정답표 본문)을 상단 앵커로, 글꼴·줄 간격·크기 전 단계 변경 후 top 오차 <=2px 단언 통과 |
+| 새로고침 복원 (Q-UI003-2, UI004-2, UI005-2) | E2E R | PASS | 세리프·24px·2.0 저장 후 reload·재열기 시 계산값 일치, 복원 후 reload는 sans/18/1.6 |
+| 원본 왕복 후 같은 블록·parse 0 (Q-UI003-2, Q-UI-CACHE-1 일부) | E2E R | PASS(약한 단언) | 왕복 후 같은 블록이 화면 안(0<=top<844), `parse`·`cache_hit`·`segment_request`·`open` 증가 0. 위치 오차 단언은 없음(Generator도 보고함) |
+| 기본 산세리프, 세리프 즉시 적용 (Q-UI003-1) | E2E R | PASS | 본문·캡션 font-family 계산값, 로컬 저장 키 분리 |
+| 18px 기본, 16~24 2px, 한계 비활성, 복원, 캡션 0.9 비례 (Q-UI004-1) | E2E R | PASS | 5단계 font-size·disabled 상태·복원 18px |
+| 줄 간격 1.6 기본, 각자 글자 크기 배수, 복원 (Q-UI005-1) | E2E R | PASS | 본문·캡션 line-height 계산값 = 크기 x 배수, 16/24px에서도 유지 |
+| 설정 변경 중 변환 로그 증가 0 | E2E R | PASS | 로그 스냅샷 차이 0 |
+
+실행한 명령: `backend/.venv/Scripts/python.exe scripts/init_check.py`(FAIL 0, 보호 대상 16개 동일, DECISION 84개 형식 OK); `npm --prefix frontend test`(103 통과); `npx tsc --noEmit`(오류 없음); `backend/.venv/Scripts/python.exe -m pytest backend -m "not real"`(31 통과); `backend/.venv/Scripts/python.exe -m pytest e2e/test_t11_reading_settings.py`(8 통과, 33.7초). 전체 e2e·real·`init_check --parser`는 backend·파서 무변경이라 생략(영향 없음으로 판단; 기존 e2e 회귀는 Generator 보고에만 근거, 내가 재실행하지 않음).
+
+금지 사항 점검: 기존 테스트 파일 수정 0(git diff에 테스트 없음, 신규만), 보호 대상 기준점 동일, backend 변경 0, 외부 LLM 호출 코드 0, 파서 설정 변경 0, 범위 밖 기능 없음(다섯 설정 중 3종만). 경고: 미추적 `samples/[CV] 04. Segmentation, Pose.pdf`는 기준점에 없는 파일(T11 산출물 아님으로 추정, 사용자 확인 필요).
+의사결정 기록: DEC-082~085가 코드 전에 기록, 7개 필드·Status `확인 대기`·목록 표 일치(init_check OK). 누락된 결정 발견 못함. 승인 처리된 것 없음. 새 확인 대기: DEC-082 설정 UI 위치(하단 고정), DEC-083 조작 방식·복원 단위, DEC-084 앵커 방식, DEC-085 적용 범위·글꼴 스택. COMPOUND 확인 줄 있음.
+
+NOT TESTED: 360px·실기기(T12 몫, 미수행), Q-UI-CACHE-1의 테마·언어 등 다른 설정 조합과 Q-UI-INDEP-1(저장 차단 컨텍스트)은 T12에서 판정. 왕복 후 위치 오차(약한 단언)는 T12에서 보강 여지.
+
+Orchestrator에게: 완료 조건 전부 PASS. `done` 처리 가능. 새 확인 대기 DEC-082~085를 사용자에게 알릴 것.
 
 ## 블로커·열린 항목
 

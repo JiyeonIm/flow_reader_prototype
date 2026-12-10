@@ -1,8 +1,10 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { assetUrl } from "../api/client";
 import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
+import { readingVars } from "../settings/readingStyle";
+import { useSettings } from "../settings/SettingsContext";
 import { buildPages, type Item } from "./model";
 
 type OpenOriginal = (entry: Entry) => void;
@@ -47,8 +49,9 @@ function Figure({ documentId, item, onOpen }: { documentId: string; item: Extrac
 export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Block) => void }) {
   const t = useT();
   const pages = buildPages(segment);
+  const { settings } = useSettings();
   return (
-    <div className="reader" data-testid="reader-body">
+    <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
       {pages.map((g) => (
         <section key={g.page} className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
           <p className="page-mark" data-testid="page-mark">

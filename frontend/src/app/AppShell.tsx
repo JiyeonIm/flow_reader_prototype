@@ -15,6 +15,7 @@ import { rangeLabel } from "../reader/labels";
 import { SegmentPanel } from "../reader/SegmentPanel";
 import { mergeSegments, slots } from "../reader/session";
 import { useOpenDocument } from "../reader/useOpenDocument";
+import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
 import { OpenScreen } from "./OpenScreen";
 
@@ -239,6 +240,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
                     note("removed", b.page);
                   }}
                 />
+                <ReadingSettings />
               </>
             ) : (
               <p data-testid="reader-empty">{t("reader.empty")}</p>
