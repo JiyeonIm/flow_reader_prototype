@@ -41,7 +41,7 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
         </div>
       )}
       {next ? (
-        <button type="button" data-testid="next-segment" disabled={loading} onClick={() => onRequest(next.start, next.end, false)}>
+        <button type="button" className="btn-primary" data-testid="next-segment" disabled={loading} onClick={() => onRequest(next.start, next.end, false)}>
           {t("segment.next", { range: label(next) })}
         </button>
       ) : (
@@ -58,7 +58,7 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
             ))}
           </select>
         </label>
-        <button type="button" data-testid="segment-go" disabled={loading} onClick={() => onRequest(picked.start, picked.end, true)}>
+        <button type="button" className="btn-primary" data-testid="segment-go" disabled={loading} onClick={() => onRequest(picked.start, picked.end, true)}>
           {t("segment.move.go")}
         </button>
       </div>

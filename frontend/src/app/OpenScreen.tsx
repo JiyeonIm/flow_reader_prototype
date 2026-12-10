@@ -4,6 +4,7 @@ import { useT } from "../i18n";
 import { rangeLabel } from "../reader/labels";
 import { PreparingIndicator } from "../reader/PreparingIndicator";
 import type { Session } from "../reader/session";
+import { ArrowIcon, BookArt, FileIcon } from "../ui/icons";
 
 interface Props {
   session: Session;
@@ -21,7 +22,10 @@ export function OpenScreen({ session, onPick }: Props) {
 
   return (
     <>
-      <p>{t("screen.open.desc")}</p>
+      <div className="open-art" aria-hidden="true">
+        <BookArt />
+      </div>
+      <p className="open-desc">{t("screen.open.desc")}</p>
       <input
         ref={input}
         type="file"
@@ -36,8 +40,10 @@ export function OpenScreen({ session, onPick }: Props) {
           if (f) onPick(f);
         }}
       />
-      <button type="button" data-testid="choose-file" disabled={busy} onClick={() => input.current?.click()}>
-        {failed ? t("open.chooseOther") : t("open.choose")}
+      <button type="button" className="btn-primary btn-wide" data-testid="choose-file" disabled={busy} onClick={() => input.current?.click()}>
+        <FileIcon />
+        <span>{failed ? t("open.chooseOther") : t("open.choose")}</span>
+        <ArrowIcon />
       </button>
       {session.document && (
         <p data-testid="doc-info">

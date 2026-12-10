@@ -122,7 +122,7 @@ export function OriginalView({ file, page: entryPage, total, engine, onBack }: P
   return (
     <section className="original" data-testid="original-view" aria-label={t("screen.original")}>
       <div className="orig-bar">
-        <button type="button" data-testid="back-to-reader" onClick={onBack}>
+        <button type="button" className="btn-primary" data-testid="back-to-reader" onClick={onBack}>
           {t("original.back")}
         </button>
         <button type="button" className="pg-btn" data-testid="page-prev" aria-label={t("original.prev")} disabled={!canNav || page <= 1} onClick={() => goPage(page - 1)}>

@@ -17,6 +17,7 @@ import { mergeSegments, slots } from "../reader/session";
 import { useOpenDocument } from "../reader/useOpenDocument";
 import { ReadingSettings } from "../settings/ReadingSettings";
 import { SettingsControls } from "../settings/SettingsControls";
+import { BookIcon } from "../ui/icons";
 import { OpenScreen } from "./OpenScreen";
 
 export type Screen = "open" | "reader" | "original";
@@ -201,8 +202,13 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   return (
     <div className="app" data-testid="app-root">
       <header className="app-header">
-        <h1>{t("app.name")}</h1>
-        <SettingsControls />
+        <div className="app-top">
+          <h1>
+            <BookIcon />
+            {t("app.name")}
+          </h1>
+          <SettingsControls />
+        </div>
         <nav aria-label={t("nav.aria")} className="nav">
           {SCREENS.map((s) => (
             <button key={s} type="button" data-screen={s} aria-current={screen === s ? "page" : undefined} onClick={() => navTo(s)}>
@@ -218,7 +224,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           <div hidden={screen !== "reader"} data-testid="reader-pane">
             {session.phase === "ready" && seg && session.document ? (
               <>
-                <p data-testid="doc-info">
+                <p data-testid="doc-info" className="doc-head">
+                  <BookIcon />
                   <span data-testid="doc-name">{session.document.fileName}</span> · <span data-testid="total-pages">{t("open.total", { n: String(session.document.totalPages) })}</span>
                 </p>
                 <ReaderView

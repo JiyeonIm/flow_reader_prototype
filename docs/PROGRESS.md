@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T12 통합 QA done(2026-12-10). 다음은 T13(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+T13 기능 동결·시연 인계 진행 중(2026-12-10 착수). T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -43,7 +43,8 @@
 | T11a | 구간 변환 대기 표시 (불확정 막대 + 글자) | done | Q-NF-A11Y-1, Q-UI-CACHE-1, Q-FR003-1~4(회귀) | 사용자 지시(2026-12-10). T11 앞. 지시서 `docs/tasks/T11a.md`, DEC-077~079. 프런트만 |
 | T11 | 읽기 설정 3종 | done | Q-UI003~005 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0(40조합×ko/en×라이트/다크 390px 잘림·겹침 0, 앵커 오차 2px 이하). 신규 DEC-082~085. 360px·실기기는 T12 NOT TESTED. 상세는 평가 기록 |
 | T12 | 통합 QA | done | 전체 | Evaluator 라운드 1 전체 PASS, FAIL 0. 느린 검증(real·--parser·전체 e2e 51·새 서버 재현) 직접 실행. 미수행(사유 있음): 실기기·핀치·스크린 리더·reduced-motion 사람 검토. Q-NF-OPS-1 새 터미널 재현은 T13 |
-| T13 | 기능 동결·인계 | todo | Q-NF-OPS-1 | |
+| T14 | 화면 시안 스타일 적용 (T13 앞) | done | Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 (+UI 회귀) | 사용자 지시(2026-12-10, "디자인은 PRD 참고"). 시각 스타일만. 지시서 `docs/tasks/T14.md`, DEC-086~088 |
+| T13 | 기능 동결·인계 | in_progress | Q-NF-OPS-1 | T14(디자인) 후 실행 |
 
 ## Must 요구사항 상태
 
@@ -511,6 +512,41 @@ NOT TESTED / 미수행(사유 있음, 완료 조건이 허용): 실제 모바일
 의사결정 기록: 새 DEC 없음(테스트·문서만 추가), init_check DECISION 점검 전부 OK(84개, 승인 7건 승인자·일자 있음, 확인 대기 77). COMPOUND 확인 줄 있음. 새 확인 대기 항목 없음.
 
 Orchestrator에게: T12 `done` 처리 가능. 사용자에게 미수행 4건(실기기·핀치·스크린 리더·reduced-motion 사람 검토)과 OPS 새 터미널 재현이 T13 몫임을 알릴 것.
+
+### T14 · 라운드 1 · 전체: PARTIAL (자동 검증 전부 PASS, 사람 검토 항목 NOT TESTED)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 회귀 ① e2e 61개(기존 51 + 신규 10) | E2E | PASS | `pytest e2e` 61 passed, 337s. 포트 8000·5173 비어 있는 상태에서 실행, 종료 후 LISTEN 0 |
+| 1 ② vitest 103 | Unit | PASS | 103 passed |
+| 1 ③ backend not real | Unit | PASS | 31 passed, 10 deselected |
+| 1 ④ build(tsc 포함) | Static | PASS | `npm --prefix frontend run build` 성공 |
+| 1 ⑤ init_check | Static | PASS | FAIL 0 (OK 50 WARN 1 NOT BUILT 1 SKIP 1), 보호 대상 16개 해시 불변, DECISION 88개 형식 점검 OK. 기존 단언 약화·삭제·skip 0(T11·T12 e2e 파일 `git status` 무변경, T14 신규 파일에 skip 없음) |
+| 2 스크린샷 64장 + prd11·prd21 + README | E2E | PASS(생성) | `docs/evidence/T14/` PNG 66개(64 + prd11.png + prd21.png), README.txt, contrast.json. 파일명 `<theme>-<lang>-<width>-<shot>.png` |
+| 3 대비 수치 | E2E | PASS | contrast.json 4조합 224측정(waiting bar 조각 대 트랙 12건은 fg 없는 fill 항목). 독립 재계산(WCAG 공식, `scratchpad/c.py`): JSON 비율과 최대 차 0.005, 비활성 제외 미달 0. 글자 최소 5.92(live region, 라이트), 비글자 최소 3.94(seg 테두리, 라이트)·3.99(다크). 토큰 직접 계산도 일치(예: 라이트 muted/bg 5.92, brand/surface 5.82, 주 버튼 10.85, 그림 출처 버튼 6.23, 다크 주 버튼 8.25, brand/surface 6.54) |
+| 4 잘림·겹침·넘침 | E2E | PASS | 기존 40조합(390)·T12 360px 40조합 단언 불변 통과, 신규 매트릭스 8개(넘침·버튼 44px·고정 요소 겹침·본문 폭 하한) 통과 |
+| 5 머리글 고정(Q-UI-STICKY-1) | E2E | PASS | 신규 시나리오 2개(390·360) 통과: 스크롤 후 top 0·높이 92px(≤120), 스크롤 상태 테마·언어 전환 시 본문 위치 변화 0·로그 증가 0, 원본 복귀·북마크·구간 이동 착지 ≥ 고정 하단−1, nav 스크롤 아웃·복귀, 원본 canvas 미가림. ④ 설정 변경 앵커 ≤2px는 기존 T11 e2e 통과로 확인 |
+| 6 불변 확인 | Static | PASS | 변경 파일은 허용 목록(styles.css·AppShell·OpenScreen·OriginalView·SegmentPanel·신규 ui/icons.tsx·e2e/test_t14_design.py)과 문서뿐. package.json·backend·ko.ts·en.ts 변경 0. diff의 testid·aria 변화는 `className` 추가와 장식 SVG·삽화 `aria-hidden`뿐(값 변경 0). `.reader` 글꼴·크기·줄 간격 규칙 불변. styles.css에 `text-transform`·`content:`·`@import`·`@font-face`·`url(`·`http` 0, 이미지 추가 0 |
+| 7 사람 검토(모양 일치·읽기 편안함·다크 분위기) | 사람 | NOT TESTED | 자동 판정 불가. `docs/evidence/T14/`의 PNG를 `prd11.png`·`prd21.png`와 나란히 확인 필요(Evaluator는 `dark-ko-390-reader-fig.png` 한 장만 열어 봄: 그림 출처 버튼·고정 머리글·읽기 설정 버튼이 겹치지 않고 보임. 이것은 판정이 아님) |
+| 8 구현 보고 항목 | Static | PASS | DEC-086~088 구현 확인·토큰 표·변경 파일·diff stat·시안과 다른 점 기재. COMPOUND 확인함 줄 있음 |
+
+실행한 명령: `backend/.venv/Scripts/python.exe -m pytest e2e -q`, `npm --prefix frontend test`, `npm --prefix frontend run build`, `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q`, `backend/.venv/Scripts/python.exe scripts/init_check.py`, `git diff`/grep(금지 사항), 독립 대비 재계산 스크립트.
+
+머리글 고정 방식(DEC-087 vs DEC-089): DEC-087은 sticky를 임시안으로 적었고 구현은 `.app-top`의 `position: fixed; top:0; height:92px` + `header padding-top:92px` + `html scroll-padding-top`이다. DEC-089 (a)가 이 변경과 이유(sticky는 부모 header가 짧음, display:contents는 기존 `.app-header` 사각형 단언을 바꿈)를 구현 전에 기록했고 코드와 일치한다. 사용자에게 보이는 동작은 같다. 지시서가 허용한 T11 단언 수정은 하지 않았다(단언 수정 0).
+
+지적(FAIL 아님, 경미):
+- DEC-089 (a)는 "`[data-block-id]`·`.page`의 `scroll-margin-top`을 그 높이로 둔다"고 쓰지만 코드는 기존 8px 그대로이고 `html { scroll-padding-top: 92px }`만 높이를 반영한다. 착지 측정은 통과하므로 결과 영향은 없고 문구 불일치다. DEC-089 문구를 맞추는 것을 권한다.
+- `e2e/test_t14_design.py:479`에 `assert ... > 1000 or True`(항상 참인 단언)가 있다. 다른 단언이 같은 조건을 이미 검사하므로 판정에는 영향 없으나 제거 권장.
+- 대기 막대 조각 대 트랙 대비는 `constructed` 장면(정적으로 구성한 요소)의 측정이다. 실제 대기 중 화면의 측정이 아니다.
+- DEC-087 본문 제목은 여전히 "sticky"라고 적혀 있다(DEC-089가 보완). 
+
+금지 사항 점검: 외부 LLM 호출 0, 파서·정답표·보호 대상 변경 0(해시 불변), 범위 밖 기능(샘플 읽기·쪽 표시·새 문구) 없음, 새 패키지·외부 URL·글꼴·이미지 0, 의사결정 기록: DEC-086~089 7개 필드 완비, Status `확인 대기`, 목록 표·부록 B 반영, 승인 표기 없음. init_check DECISION 점검 전부 OK. 임시 폴더: `%TEMP%\flowreader-*` 전후 차이 없음(이름 6개 동일, 삭제 안 함).
+
+COMPOUND: FAIL이 없어 새 항목 없음.
+
+NOT TESTED: 모양 일치·읽기 편안함·다크 분위기(사람 검토), 360px 실기기·스크린 리더(T12와 동일 미수행). 대비는 390px 4조합에서만 기록(360px 대비는 색이 같아 영향 없다고 보나 측정은 안 함).
+
+Orchestrator에게: 자동 검증은 전부 PASS. 사용자에게 `docs/evidence/T14/`(PNG 64장·prd11.png·prd21.png·README.txt)를 보여 모양 일치를 확인받은 뒤 `done` 처리 가능. 새 확인 대기 DEC-086~089를 사용자에게 알릴 것.
 
 ## 블로커·열린 항목
 
