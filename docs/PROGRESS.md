@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T13 기능 동결·시연 인계 done(2026-12-10). T00~T14 전부 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T15 원본 진입 쪽 단위 정리·북마크 토글 정리 done(2026-12-10 15:18, 사용자 폰 확인). T16 지시서 작성 중(Planner). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -45,6 +45,9 @@
 | T12 | 통합 QA | done | 전체 | Evaluator 라운드 1 전체 PASS, FAIL 0. 느린 검증(real·--parser·전체 e2e 51·새 서버 재현) 직접 실행. 미수행(사유 있음): 실기기·핀치·스크린 리더·reduced-motion 사람 검토. Q-NF-OPS-1 새 터미널 재현은 T13 |
 | T14 | 화면 시안 스타일 적용 (T13 앞) | done | Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 (+UI 회귀) | 사용자 지시(2026-12-10, "디자인은 PRD 참고"). 시각 스타일만. 지시서 `docs/tasks/T14.md`, DEC-086~088 |
 | T13 | 기능 동결·인계 | done | Q-NF-OPS-1 | Evaluator 라운드 1 FAIL 0. NOT TESTED 2건 해소: 사용자가 직접 연 터미널에서 DEMO.md 시연 완료(막힘 없음, 2026-12-10), Orchestrator가 정상 종료 시 세션 폴더 삭제 직접 확인(CTRL_BREAK, 폴더 제거). 동결 14:10 KST. 신규 DEC-090 |
+| T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
+
+| T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | todo | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
 
 ## Must 요구사항 상태
 
@@ -152,6 +155,9 @@ T13 문서(`docs/DEMO.md`, 이 절, `docs/tasks/T13.md`)는 커밋 전이다.
 - 모델이 디스크에 없는 첫 환경은 모델 다운로드로 약 2분 추가(이 PC에서는 측정하지 않음).
 - 영속 이어읽기·오프라인·OCR·본문 검색은 범위 밖. 서버 재시작 시 세션 캐시와 문서가 사라진다.
 - DEC 현황: DEC-001~090(결번 D-012) 중 승인 7건(사용자 승인 6건, 사용자 제약 1건), 확인 대기 82건(PRD 작성자 확인·사용자 판단 대기). 핵심 기능·보안·비용 표시 항목(DEC-004·028·029·011·027 등)은 `DECISION.md` 1절과 부록 B. 이번 작업의 새 DEC: DEC-090(시연 워밍 절차).
+
+
+**동결 이후 변경 (T15, 2026-12-10, 사용자 지시, DEC-091~095)**: 실기기 테스트 후 사용자가 문단·제목마다 붙는 "원본 N쪽 보기"가 읽기 흐름을 끊는다고 지시했다. 문단·제목·짝 없는 캡션 버튼을 없애고 각 쪽 머리줄 오른쪽에 쪽 버튼 1개(`data-entry-kind="page"`)로 줄였고, 문단 북마크 토글은 내용 폭 오른쪽 정렬 + 장식 리본 아이콘으로 줄였다(testid·aria·글자 불변). 복귀 앵커는 그림 > 쪽 버튼은 읽던 블록(없으면 쪽 구분) > 쪽 안내는 쪽 구분(DEC-093). 변경 파일: `frontend/src/reader/ReaderView.tsx`, `frontend/src/original/roundtrip.ts`, `frontend/src/styles.css`, `frontend/src/ui/icons.tsx`, 테스트(`e2e/test_original.py`·`test_t08a_paging.py`·`test_t11_reading_settings.py`·`test_t12_integration.py`·`test_t14_design.py`, `frontend/src/app/Roundtrip.test.tsx`·`original/roundtrip.test.ts`, 신규 `e2e/test_t15_page_entry.py`·`frontend/src/reader/ReaderView.test.tsx`), `docs/DEMO.md`. backend·PRD·보호 대상 불변. 새 동결 시각: 2026-12-10 15:18 KST(Evaluator 라운드 1 자동 검증 전부 PASS, 사용자가 폰 실기기에서 문단 간격·쪽 단위 버튼이 좋다고 확인하고 T15 done 처리). 이후 T16(대기 표시 reduced-motion 개선·선택 북마크)이 사용자 지시로 추가되어 동결 기준이 다시 바뀔 예정. 증거: `docs/evidence/T15/`.
 
 ## 평가 기록 (Evaluator)
 
@@ -564,6 +570,48 @@ NOT TESTED / 미수행(사유 있음, 완료 조건이 허용): 실제 모바일
 의사결정 기록: 새 DEC 없음(테스트·문서만 추가), init_check DECISION 점검 전부 OK(84개, 승인 7건 승인자·일자 있음, 확인 대기 77). COMPOUND 확인 줄 있음. 새 확인 대기 항목 없음.
 
 Orchestrator에게: T12 `done` 처리 가능. 사용자에게 미수행 4건(실기기·핀치·스크린 리더·reduced-motion 사람 검토)과 OPS 새 터미널 재현이 T13 몫임을 알릴 것.
+
+### T15 · 라운드 1 · 전체: PARTIAL (자동·실행 검증 전부 PASS, 완료 조건 12 사람 검토 항목 NOT TESTED)
+
+시작 전 8000·5173 LISTEN 없음 확인(TIME_WAIT만), `%TEMP%\flowreader-lxslcals` 1개 → 종료 후 동일(이름 비교, 삭제 없음).
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 진입 구조 (Q-UI-PAGEENTRY-1) | E2E R | PASS | `test_q_ui_pageentry_1_real_entry_structure...` 통과, 내가 별도 측정(`docs/evidence/T15/eval_measure.py`)에서도 after kinds = `page,page,figure,page,page,figure,page`(7개), 문단·제목·캡션 0. 쪽별 클릭→"원본 N쪽 (총 11쪽)"은 e2e 단언. noText 쪽 단일 안내는 기존 test_original(222~223) 통과 |
+| 2 복귀 | E2E R + 단위 M | PASS | 신규 e2e(390·360) ①그림 ②쪽 버튼+`> >`+복귀 ③문서 맨 위 쪽 구분 ④메뉴 진입, 기존 test_original(테마·언어 왕복)·t08a·t12 통과. 우선순위 vitest는 M |
+| 3 로그 | E2E R | PASS | `counts(...) == base` 단언(open·parse·segment_request·cache_hit)이 신규·t08a·t12에서 통과. 전체 e2e 75 passed |
+| 4 북마크 (Q-UI-BMCOMPACT-1, FR-004 회귀) | E2E R | PASS | 신규 `test_q_ui_bmcompact_1`(390·360): 높이·폭 ≥44, 오른쪽 끝 ≤2px, 문단 폭 불변, 다음 블록 교차 0, 글자·aria-pressed·아이콘 filled. t10·t12·t11a 변경 없이 통과 |
+| 5 레이아웃 | E2E R | PASS | 40조합·360px·44px·겹침 단언(t12·t14) 통과, 영어 쪽 머리 겹침 0, `.reader` 폭 ≥340/310 단언 통과 |
+| 6 높이 기록 | E2E R | PASS | 독립 측정: db51454 worktree 6765px/버튼 37, 현재 4728px/버튼 7 (Generator 보고와 일치). 북마크 토글 26→26 |
+| 7 대비·고정 머리글 | E2E R | PASS | 내 e2e 실행이 재생성한 `docs/evidence/T14/contrast.json`에 `orig-btn page` 글자 10.15(라이트)/7.26(다크) ≥4.5, border 4.21/3.99 ≥3, `.bm-btn` 글자 14.27/12.34, border 4.21/3.99 모두 pass. t14 sticky 단언 통과 |
+| 8 회귀 | Static+Unit+E2E | PASS | e2e 75 passed(232.8s), vitest 108 passed(19 files), pytest not-real 31 passed, build 성공, init_check OK 50·WARN 1(venv system-site, 기존)·FAIL 0·보호 해시 OK. `-m real`·`--parser`는 backend 불변이라 생략(`git diff --stat backend` 0) |
+| 9 스크린샷 | E2E R | PASS(생성) | `docs/evidence/T15/` PNG 48 + before 1 + README + height json. 모양 판정은 사람 몫(12) |
+| 10 동결 기록 | Static | PASS(주석 있음) | PROGRESS T13 절에 동결 이후 변경 단락 있음, DEMO 원본·북마크 안내 일치. 아래 지적 2건 |
+| 11 불변 확인 | Static | PASS | `git diff --stat`: 허용 파일만(docs·e2e·frontend/src 지정 파일), backend·package.json·PRD·samples·i18n·settings 변경 0, `topBlock`·`--reader-*` 규칙 diff 0, styles.css에 새 URL·@font-face 없음, i18n 키 변경 0 |
+| 12 사람 확인 | - | NOT TESTED | (a) 끊김 감소 (b) 쪽 버튼 눈에 띔 (c) 오른쪽 토글 흐름 (d) 긴 쪽 상단 메뉴 경로 (e) 실기기 — 사람 검토. 스크린샷 `docs/evidence/T15/`(예: `light-ko-390-reader-mid.png`과 `before-light-ko-390-reader-mid.png` 비교, `*-bookmark-on.png`, `*-reader-24-20.png`, `*-original-from-page.png`). 실기기 미수행 |
+
+연결 ID: Q-UI-PAGEENTRY-1 PASS(R) · Q-UI-BMCOMPACT-1 PASS(R, 모양 판단 제외) · Q-FR002-4 PASS(R, 쪽 머리 버튼·그림·쪽 안내 진입 존재, 정답표 쪽 열림) · 회귀 Q-FR001-2·Q-FR004-1~3·Q-UI-CACHE-1·Q-UI005-2·Q-UI-STICKY-1·Q-UI-CONTRAST-1 PASS(R, 전체 e2e 75).
+
+**(1) 기존 테스트 수정 대조(`git diff` + db51454)**: 약화·삭제·skip·xfail 0.
+- test_original: 위치 지정자만 교체(`entry_button(para)`→`page_entry(page,2)` 등). 문구·쪽 번호·테마·언어·99쪽 오류·PDF.js 실패 단언 그대로. 그림(90)·noText(222~223) 불변.
+- t08a: 진입 문단→"진입 직전 읽던 블록"(JS로 topBlock 기준 계산, `assert block` 추가) 복귀 후 뷰포트 안. 단언 의미 동일, 선택자 `p[...]`→`[data-block-id]`는 읽던 블록이 제목·그림일 수 있어 합당.
+- t11:251, t14:450·233~234: 진입 방식만 변경, 사전 `scroll_to`/`scroll_block_to` 추가, 대비 항목 수 불변.
+- Roundtrip.test.tsx: paragraph/heading 단언을 page=3(1·2·4쪽)·data-page 목록·paragraph/heading/caption 0으로 교체(지시서 허용), `{id:block}`→`{id:null,page:"4"}`(지시서가 지정한 변경). 우선순위는 roundtrip.test.ts 신규 1건(M)이 보완.
+- **test_t12 `scroll_to` 추가 판단**: 앵커 단언 `abs(top_of - top0) <= 2`는 원문 그대로이며 여전히 설정 변경(글꼴·크기·줄 간격) 전후를 측정한다. 다만 4단계에서 `top0` 측정 전에 bid를 뷰포트 상단으로 되돌리는 것은 "복귀 착지 위치에서의 앵커 유지"를 "상단에 둔 블록의 앵커 유지"로 바꾼 것이라 검증 입력이 달라졌다. 복귀 착지(머리글 아래 약 100px)에서의 앵커는 이 테스트가 더는 보지 않는다(앵커 정의상 bottom>1 첫 블록이 기준이므로 제품 규칙과 어긋나지 않고 T11 지시서의 "읽던 블록 사전 스크롤"과 같은 처리). 또 3단계(원본)에서 `top0`를 진입 직전에 재측정해 `err_theme_lang`(기록용)의 기준이 바뀌었으나 이 값은 원래도 단언 대상이 아니었다(`0 <= top < 844`만 단언). 결론: 약화는 아니나 입력 조건이 바뀐 점을 기록한다(사람 확인 불필요, 정보).
+
+**(2) PRD 필수 진입 유지**: 그림 출처 버튼(`figure` 2개, e2e 통과), 텍스트층 없는 쪽 안내(test_original noText 통과), 판독 어려운 요소의 원본 경로(쪽 버튼+상단 메뉴, 신규 e2e)가 직접 실행에서 동작. 원본 왕복·북마크 이동·설정 변경 후 같은 문단은 t10·t11·t12 통과.
+
+**(6) DEMO.md 3a 확인**: 내가 `npm --prefix frontend run dev -- --host 0.0.0.0`(+백엔드 127.0.0.1)로 기동해 `http://127.0.0.1:5173/` 200, `http://192.168.40.137:5173/`(이 시점 PC IPv4, Generator 보고의 192.168.10.15와 다름 = 네트워크가 바뀜) 200 확인. 같은 PC에서의 접속이라 방화벽·클라이언트 격리·실제 폰은 미검증이며 DEMO도 "미수행"이라고 적었다. 서술 정확성: `/api` 프록시·백엔드 비공개·절차 맞음. **지적 1**: 3a 마지막 문장이 "`PROGRESS.md` T15 단락"에 200 확인이 적혀 있다고 하지만 그 단락(T13 절 끝)에는 없다(Generator 구현 보고 `docs/tasks/T15.md`에만 있음) → 참조 위치 수정 필요(경미). **지적 2**: PROGRESS.md의 "현재 작업" 칸·작업 상태 표 T15 행을 Generator가 편집했다(Orchestrator 소유 칸이나 in_progress 기록 수준, 경미).
+
+**의사결정 기록 점검**: DEC-091~095가 DECISION.md에 목록·본문 모두 있고 7개 필드 완비, Status 전부 `확인 대기`(승인 사칭 없음), 목록↔본문 일치. `init_check` DECISION 항목 94개, 중복·필드 누락·Status 위반 없음(집계 확인 대기 87·승인 7). 코드에 DEC에 없는 새 결정 없음(`.bm-btn` 음수 위 마진 등은 DEC-094 범위의 구현 수치). DEC-091은 핵심 기능(원본 진입 방식) 변경이나 사용자 직접 지시를 따른 임시안으로 표기돼 있어 통과, 사용자에게 `확인 대기`를 알려야 한다.
+
+**금지 사항**: 외부 LLM·새 패키지·외부 URL·@font-face 0, backend·API·로그 이벤트 변경 0, 정답표·원고·`spike/out`·PRD·파서 설정 변경 0, 개인 PDF 미사용(샘플만).
+
+**실행한 명령**: `backend/.venv/Scripts/python.exe -m pytest e2e`(75 passed) · `npm --prefix frontend test`(108 passed) · `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q`(31 passed, 10 deselected) · `npm --prefix frontend run build`(성공) · `backend/.venv/Scripts/python.exe scripts/init_check.py`(FAIL 0) · `docs/evidence/T15/eval_measure.py`(독립 높이·IP 접속, 서버 CTRL_BREAK 종료, %TEMP% 변화 없음). 전후 비교용 db51454 worktree는 측정 후 제거.
+
+**부작용 고지**: 전체 e2e 실행이 `docs/evidence/T14/` 스크린샷·`contrast.json`을 같은 코드 결과로 다시 썼고 `docs/evidence/T15/`도 다시 썼다(테스트가 원래 하는 동작).
+
+**Orchestrator에게**: 자동·실행 검증은 전부 PASS, FAIL 0이므로 COMPOUND 항목 추가 없음. 완료 조건 12(사람 검토)가 NOT TESTED라 `done` 전에 사용자에게 `docs/evidence/T15/`를 보여 (a)~(e) 확인을 받을 것. 새 확인 대기 DEC-091~095 알릴 것. DEMO 3a의 참조 위치(경미) 수정 요청 가능. 새 동결 시각은 사용자 확인 후 기록.
 
 ### T14 · 라운드 1 · 전체: PARTIAL (자동 검증 전부 PASS, 사람 검토 항목 NOT TESTED)
 
