@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from . import segments
 from .documents import register_error_handlers, router as documents_router, session_lifespan
 from .parser_version import parser_version
+from .upload_limit import UploadSizeLimitMiddleware
 
 
 @asynccontextmanager
@@ -19,6 +20,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FlowReader", lifespan=lifespan)
 register_error_handlers(app)
+app.add_middleware(UploadSizeLimitMiddleware)  # DEC-104: POST /api/documents 한정
 app.include_router(documents_router)
 app.include_router(segments.router)
 

@@ -57,6 +57,9 @@ export function OpenScreen({ session, onPick }: Props) {
           {t(errorKey(session.errorCode))}
         </p>
       )}
+      <p className="open-notice" data-testid="open-retention-notice">
+        {t("open.notice.retention")}
+      </p>
     </>
   );
 }

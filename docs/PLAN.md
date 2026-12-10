@@ -121,6 +121,11 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 - 완료 조건: ① [A] reduce에서 막대가 transform 변화 없이 불투명도만 주기 ≥ 2s로 변하고 글자·알림 1회·aria-hidden·progressbar 없음 구조 불변, reduce 아닐 때 이동 애니메이션 유지(라이트·다크 × ko·en) ② [B] 선택 → 막대 → 추가·해제, 여러 문단 선택 = 시작 문단 1건, 제목·캡션만 선택 = 안내만, 이미 북마크 = 막대 "북마크 해제"·표식, 문단당 북마크 버튼 0 ③ 표식·목록 해제 동작(선택 없는 추가 경로 `bookmark-add-current`는 사용자 결정으로 제외, DEC-097) ④ 북마크 목록·이동·설정 변경·새로고침 후 같은 문단·원본 왕복 후 같은 문단·다른 PDF 목록 격리(Q-FR004-1~3, Q-UI-CACHE-1), 변환 로그 `parse`·`cache_hit`·`segment_request`·`open` 증가 0 ⑤ 390·360px 가로 넘침 0, 40조합 잘림·겹침 0, 막대·표식이 본문·고정 머리글(92px)·읽기 설정 버튼·패널·다음 블록을 가리지 않음, 터치 ≥ 44px ⑥ 기존 회귀(e2e 전체·vitest·pytest `-m "not real"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 이동과 전후 목록(약화 0) ⑦ 스크린샷 `docs/evidence/T16/`(라이트·다크 × ko·en × 390·360), 사람 검토 항목(실기기 터치 선택·네이티브 선택 도구 겹침·TalkBack/VoiceOver·폰의 깜박임 확인) 분리.
 - 연결: Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (신규), 회귀 Q-NF-A11Y-1, Q-FR003-1~4, Q-FR004-1~3(T16 해석 주석), Q-UI-CACHE-1, Q-UI005-2, Q-UI-STICKY-1, Q-UI-CONTRAST-1, Q-UI-DESIGN-1. Q-UI-BMCOMPACT-1(T15 문단 토글)은 T16이 대체한다.
 
+### T17 · 체험 공유 준비 (사용자 지시 2026-12-10, 반 약 35명이 하루 동안 폰으로 체험, DEC-103~107)
+- 내용: 이 PC에서 앱을 돌리고 `cloudflared` quick tunnel(계정 불필요, 이미 설치)로 임시 https 주소를 여는 행사를 준비한다. **4개만**: ① 파일 선택 화면에 사용자 지정 삭제 안내 문구(ko·en, 영어는 PRD 작성자 검토 대기, DEC-105) ② 업로드 30MB(30 MiB) 상한: 초과 시 서버가 413 `file_too_large`로 거절(Content-Length 선검사 + 스트리밍 누적 검사 + 정확 검사), 화면 ko·en 문구, 거절 시 아무것도 남기지 않음(DEC-104) ③ `frontend/vite.config.ts`의 호스트 허용(`.trycloudflare.com` 한정)과 공유 방식(build+preview 채택, 개발 서버 대체)(DEC-106) ④ `docs/DEMO.md`에 "체험 행사(터널 공유)" 절(기동·터널·워밍·참가자 안내·종료·당일 요령·경고·개발자 메모, DEC-107). 클라우드 배포·로그인·APK/IPA·DB·서버 용량 측정은 범위 밖(DEC-103). 새 패키지 0. 상세 `docs/tasks/T17.md`.
+- 완료 조건: ① [안내] 파일 선택 화면에 문구가 ko·en으로 보이고 알림 영역을 늘리지 않으며 390·360px·24px·두 테마에서 가로 넘침·잘림·겹침 0, 글자 4.5:1, 정상 종료 시 세션 폴더 삭제 사실 재확인 ② [상한] 30 MiB 이하 201, 상한+1 이상 413 `file_too_large`(경계 −1·정확히 상한·+1을 실제 PDF 바이트 크기로 pytest, 헤더 거짓·청크 전송 포함), 거절은 본문을 다 읽기 전, 세션 폴더·임시 파일·로그 증가 0(문서 ID·파일 이름 없음), 실제 서버+브라우저에서 ko·en 문구와 "다른 파일 선택" 복구, 기존 415·422 불변 ③ [터널 허용] 선택한 서버에 `Host: *.trycloudflare.com` 200·다른 Host 403, `127.0.0.1`·`--host 0.0.0.0`·e2e 하네스·`/api` 프록시 불변, 실제 `cloudflared` 터널의 외부 주소에서 `/api/health`와 화면 응답(Evaluator가 직접 실행하고 즉시 종료, 열어 둔 채 두지 않음) ④ [절차] DEMO.md 새 절이 체크리스트 항목을 모두 갖추고 문서 명령 그대로 재현됨, 경고와 개발자 메모 명시 ⑤ 기존 회귀(e2e 전체·vitest·pytest `-m "not real"`·build·init_check) 통과, 수정한 기존 단언은 같은 의미 최소 수정과 전후 목록(약화 0, C-01·C-02), 변환 로그 이벤트 증가 규칙(open·segment_request·parse·cache_hit) 불변 ⑥ 사람 검토(폰에서 터널 주소 접속, 영어 번역 검토)는 분리 기록.
+- 연결: Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (신규), 회귀 Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1, Q-UI005-2, Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-NF-OPS-1
+
 ### 조건부 (T13 이후, 시간이 남을 때만)
 - C1 TXT, C2 Markdown (PRD §9.2): PDF·북마크 검증 완료 + 17:00 기능 동결 전 필수 QA 시간이 남을 때만, TXT → Markdown 순서. 착수 시 `DECISION`에 기록하고 PLAN에 작업을 추가한다.
 - EPUB·DOCX·DOC, 본문 검색, 영속 이어읽기, 오프라인, 자동 선처리, 광고·크레딧: 범위 밖. 구현하지 않는다.
@@ -141,7 +146,8 @@ PRD 7쪽의 튜링 테스트 슬라이드, 11쪽의 "강변의 아침"은 **화�
 | UI-001~005 (시각 회귀) | T14 | Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 + 기존 UI ID 회귀 |
 | FR-001·FR-002 원본 진입 / FR-004 북마크 UI 정리 | T15 | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 + Q-FR001-2, Q-FR002-4, Q-FR004-1~3 회귀 |
 | FR-004 선택 북마크 / FR-003 대기 표시(동작 줄이기) | T16 | Q-UI-SELBM-1, Q-UI-A11Y-MOTION-1 + Q-FR004-1~3, Q-FR003-1~4, Q-NF-A11Y-1 회귀 |
-| 비기능 | T04~T16 | Q-NF-* |
+| FR-001 업로드 한도·안내 / 체험 공유(터널) | T17 | Q-NF-UPLOAD-1, Q-UI-NOTICE-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 + Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀 |
+| 비기능 | T04~T17 | Q-NF-* |
 
 ## 4. 위험 순서 (먼저 검증할 것)
 

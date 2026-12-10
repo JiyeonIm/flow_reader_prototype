@@ -7,7 +7,7 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 
 describe("errorKey", () => {
   test("q_fr001_3 mock: every server error code the screen handles maps to its own ko/en text", () => {
-    const codes = ["unsupported_file", "corrupt_pdf", "encrypted_pdf", "document_not_found", "range_invalid", "parse_failed", "no_text_layer", "network"];
+    const codes = ["unsupported_file", "corrupt_pdf", "encrypted_pdf", "document_not_found", "range_invalid", "parse_failed", "no_text_layer", "network", "file_too_large"];
     const keys = codes.map(errorKey);
     expect(new Set(keys).size).toBe(codes.length);
     for (const k of keys) {

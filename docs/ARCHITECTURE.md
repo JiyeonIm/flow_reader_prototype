@@ -101,8 +101,8 @@ ConvertLog (JSONL, 한 줄 한 이벤트, PDF 원문 미포함)
 | `GET /api/documents/{id}/log` | – | `{events: [...]}` | 검증 하네스용. 문서별 ConvertLog |
 | `GET /api/health` | – | `{status, parser, parserVersion}` | 실행 확인 |
 
-오류 코드: `unsupported_file`(PDF 아님), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
-HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
+오류 코드: `unsupported_file`(PDF 아님), `file_too_large`(업로드 크기 상한 초과, DEC-104), `encrypted_pdf`, `corrupt_pdf`, `no_text_layer`(구간 전체에 텍스트층 없음 → 원본 확인 안내), `range_invalid`, `parse_failed`, `document_not_found`(알 수 없거나 형식이 틀린 문서 ID, DEC-039), `internal_error`(저장소 미초기화 방어 분기, DEC-046), `not_found`·`http_<상태>`(라우트 밖 요청, DEC-045).
+HTTP 상태(T04 구현, DEC-039): `unsupported_file` 415(PDF 아님·0바이트·`file` 필드 누락) · `file_too_large` 413(업로드가 30 MiB = 31,457,280 B 초과, 크기 → 시그니처 → 쪽수 순으로 검사, DEC-104) · `corrupt_pdf` 422 · `encrypted_pdf` 422 · `document_not_found` 404 · `internal_error` 500. 구간 API(T05, DEC-048): `range_invalid` 400(정수가 아니거나 범위 밖. 끝이 총 쪽수를 넘는 것은 오류가 아니라 잘라서 처리) · `no_text_layer` 422 · `parse_failed` 500 · `asset_not_found` 404. 구간 변환 실패(`parse_failed`·`no_text_layer`)는 오류 본문이 아니라 `status:"failed"`와 `error`를 담은 Segment 본문으로 응답한다. 그 밖의 모든 오류 본문은 `{"error":{"code","message"}}`다.
 - FR-003 예외: 실패 시 `status:"failed"`와 `error`를 반환하고 캐시에 저장하지 않는다. 재시도는 같은 요청을 다시 보낸다. 클라이언트는 `blockId` 기준으로 중복을 제거한다.
 - 동시 같은 구간 요청은 서버에서 하나로 합친다 (중복 변환 방지, 구현 시 락 한 개).
 

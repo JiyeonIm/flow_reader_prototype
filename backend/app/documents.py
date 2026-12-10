@@ -23,6 +23,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import convert_log
 from .parser_version import parser_version
+from .upload_limit import MAX_UPLOAD_BYTES, TOO_LARGE_CODE, TOO_LARGE_MESSAGE
 
 ID_RE = re.compile(r"^[0-9a-f]{16}$")
 SOURCE_NAME = "source.pdf"
@@ -124,7 +125,12 @@ router = APIRouter()
 
 @router.post("/api/documents", status_code=201)
 def open_document(file: UploadFile | None = File(None)) -> dict:
+    # DEC-104: 크기(413) -> 시그니처(415) -> 쪽수(422). 거절 경로는 저장·로그·문서 ID 계산을 하지 않는다.
+    if file is not None and file.size is not None and file.size > MAX_UPLOAD_BYTES:
+        raise ApiError(413, TOO_LARGE_CODE, TOO_LARGE_MESSAGE)
     data = file.file.read() if file is not None else b""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise ApiError(413, TOO_LARGE_CODE, TOO_LARGE_MESSAGE)
     if not data or b"%PDF-" not in data[:1024]:
         raise ApiError(415, "unsupported_file", "The file is not a PDF.")
     total_pages = _count_pages(data)

@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T16 대기 표시 reduced-motion 개선·선택 북마크 done(2026-12-10 16:19, 자동 검증 PASS, 폰 확인은 T17 뒤로 이월). T15 done(15:18, 사용자 폰 확인). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+T17 체험 공유 준비(안내 문구·30MB 상한·터널 허용·행사 절차) 진행 중(2026-12-10). T16 done(16:19, 폰 확인은 T17 뒤로 이월). T15 done(15:18, 사용자 폰 확인). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -48,6 +48,7 @@
 | T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
 
 | T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
+| T17 | 체험 공유 준비 (삭제 안내 문구·업로드 30MB 상한·터널 호스트 허용·행사 절차) | in_progress | Q-UI-NOTICE-1, Q-NF-UPLOAD-1, Q-NF-TUNNEL-1, Q-NF-EVENT-1 (+Q-FR001-1~3, Q-NF-SEC-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10), 반 약 35명 폰 체험. 지시서 `docs/tasks/T17.md`, DEC-103~107. T16 폰 확인은 T17 서버 기동 뒤로 이월됨. 착수 시 Orchestrator가 `in_progress`로 바꾼다 |
 
 ## Must 요구사항 상태
 
@@ -710,6 +711,34 @@ Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2�
 **실행한 명령**: `npm --prefix frontend test`(117 passed), `npm --prefix frontend run build`, `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q`(31 passed), `scripts/init_check.py`(FAIL 0), `backend/.venv/Scripts/python.exe -m pytest e2e -q -p no:cacheprovider`(98 passed, 재실행분), `backend/.venv/Scripts/python.exe docs/evidence/T16/eval_check.py`. `-m real`·`init_check --parser`는 backend 불변이라 생략.
 
 **Orchestrator에게**: 자동·R 검증은 전부 PASS. 완료 조건 11의 사람 검토 항목(a~e)은 NOT TESTED이므로 사용자에게 `docs/evidence/T16/` 스크린샷과 DEC-097(접근성·PRD 인수 영향, 선택 없는 경로·글자 표식 제외)·DEC-096·101·102 확인을 요청한 뒤 done 처리.
+
+### T17 · 라운드 1 · 전체: PARTIAL (자동·실행 검증 PASS, 실제 터널 PASS, 사람 검토 11 NOT TESTED, 큰 파일 413 화면 위험 미해결)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 안내 Q-UI-NOTICE-1 | E2E R | PASS | 전체 e2e 118 passed(신규 `test_t17_upload_notice.py` 포함). `docs/evidence/T17/contrast.json` 16조합 ratio 존재, 안내 문구 ko가 DEC-105와 글자 일치(`ko.ts` diff), en 번역은 검토 대기(DEC-105 확인 대기). 정상 종료 시 세션 폴더 삭제도 e2e에서 통과 |
+| 2 경계 | Unit+독립 HTTP | PASS | 직접 만든 실제 PDF(reportlab+`%`패딩): 31,457,279→201, 31,457,280→201, 31,457,281→413 `file_too_large`(본문 `{"error":{"code","message"}}`만) |
+| 3 읽기 전 거절 | Unit(ASGI)+독립 | PASS | pytest 45 passed. 원시 소켓 `Content-Length: 94MB` 본문 없이 → 즉시 413 `connection: close`. 청크 전송·초과 본문은 거절(클라이언트 연결 리셋), 415/415/415/422 기존 순서 유지(소형 비PDF·0바이트·필드 누락=415, 손상=422) |
+| 4 남기지 않음 | 독립 | PASS | 413 전후 세션 폴더 파일 수 25→25, `%TEMP%` 이름 집합 차이 없음, 서버 로그에 업로드 파일 이름 없음 |
+| 5 실제 서버+브라우저 413 | E2E R | PASS(상한+1 한정), **위험 있음** | 상한+1은 e2e로 프록시 경유 `file_too_large` 표시 통과. 아래 "FAIL 아님·미해결 위험" 참조 |
+| 6 Q-NF-TUNNEL-1 | HTTP R | PASS | 4173·5173 모두 Host `x.trycloudflare.com`·`a.b.trycloudflare.com` 200, `evil.example`·`trycloudflare.com.evil.example` 403, `127.0.0.1`·`localhost` 200, `/api/health` 프록시 동일. `--host 0.0.0.0` 개발 서버 PC IPv4 `/` 200(백엔드 없이라 health 502는 정상). `allowedHosts: [".trycloudflare.com"]`, `true` 아님. e2e 하네스 118 passed |
+| 7 실제 터널 | R | PASS | 새 `powershell.exe -NoProfile`로 build→백엔드→preview→`cloudflared tunnel --url http://127.0.0.1:4173`. 발급 `https://translated-enquiry-yamaha-distance.trycloudflare.com`: `/api/health` 200 JSON, `/` 200 HTML, 시스템 Chrome 390px로 `sample-other-3p.pdf` 열기·첫 구간 "준비 완료" 도달. 즉시 터널 종료(taskkill /T), 백엔드 CTRL_BREAK로 `Application shutdown complete`, 8000·4173·5173 리스너 0, cloudflared 프로세스 0, `%TEMP%\flowreader-*` 전후 `flowreader-lxslcals`(사전 잔존)만 |
+| 8 Q-NF-EVENT-1 | R | PASS | DEMO.md 3b의 명령(빌드·백엔드·preview·터널)을 새 PowerShell(venv 활성화 없음)에서 그대로 재현. 개발자 메모 문장·경고 3개·워밍·안내문·종료·개발 서버 병기 모두 존재 |
+| 9 회귀 | 전체 | PASS | `pytest e2e` 전체 118 passed(7분23초, `test_t14_design.py` 포함, 사전 서버 없음 확인) · `pytest backend -m "not real"` 45 passed · vitest 20 files 120 passed · build 성공 · init_check FAIL 0(보호 대상 16개 동일). `-m real`·`init_check --parser`는 파서·변환 코드 불변이라 생략 |
+| 10 불변 | Static | PASS | `git diff --stat`에 허용 파일·문서만, `backend/app/parser`·`segments.py`·`convert_log.py` 변경 0, `requirements*`·`package-lock.json` 불변, `package.json`은 `preview` 한 줄, 외부 LLM·새 외부 URL 없음, 기존 i18n 키 변경 없음 |
+| 11 사람 확인 | - | NOT TESTED | 폰 터널 접속, 영어 번역 검토, 폰에서 30MB 초과 선택, T16 이월 폰 확인은 사람 몫 |
+
+**미해결 위험(FAIL로 올리지 않음, 사용자 판단 필요)**: 지시서 위험 7번이 상한+1(31,457,281 B)에서는 문제가 없었지만, 상한 + 64 KiB(31,522,816 B)를 넘는 파일은 서버가 본문을 읽기 전에 413을 보내고 연결을 닫아 브라우저가 연결 중단으로 본다. 독립 실행(45MB PDF, 시스템 Chrome 390px, 프록시 경유): 개발 서버 5173 ko·en, preview 4173 ko·en 4건 모두 `open-error data-code="network"`(`net::ERR_CONNECTION_ABORTED/RESET`), `file_too_large` 문구는 나오지 않았다("서버에 연결하지 못했습니다" 계열). 즉 30MB를 한참 넘는 파일(실사용에서 흔함)은 "30MB 초과" 안내 대신 네트워크 오류로 보인다. 직접 HTTP 클라이언트도 같은 연결 리셋을 본다(원시 소켓은 413 응답을 받음). Generator 보고는 상한+1만 시험하고 "문제 없음"이라 썼으나 이 경우를 다루지 않았다. 지시서가 "안 되면 멈추고 사용자 확인"이므로 임의 수정 요구는 하지 않는다. 선택지: ① 본문 폐기 읽기(DEC-104 방식 ②) ② 프런트 사전 `file.size` 검사(DEC-104 대안, 사용자 확인 전 금지) ③ 현 상태 수용하고 안내 문구·행사 안내에 30MB 이하를 강조.
+
+**실행한 명령**: `pytest backend -m "not real" -q` · `npm --prefix frontend test` · `npm --prefix frontend run build` · `scripts/init_check.py` · `pytest e2e -q` (전체) · 독립 스크립트 `docs/evidence/T17eval/upload_check.py`(포트 8011) · `stack_check.py`(8000/4173/5173 Host·45MB 브라우저) · `tunnel_check.py`(터널) · `vite --host 0.0.0.0` + curl.
+
+**금지 사항 점검**: 파서 설정·정답표·원고·PRD 변경 0, 범위 밖 기능 없음, 외부 LLM 호출 0, 개인 PDF 미사용. 터널은 사용자가 지시·승인한 범위(DEC-103)에서 1회 열고 닫음.
+
+**의사결정 기록 점검**: DEC-103(승인, 사용자 2026-12-10) · DEC-104~108 7개 항목 필드·Status(`확인 대기`)·목록 표·부록 B 반영 확인, init_check DECISION 점검 전부 OK(항목 107개, 승인 8, 확인 대기 99). 누락 결정 없음. 새 `확인 대기`: DEC-104(30 MiB·413, 위 큰 파일 위험 포함)·105(영어 번역)·106(build+preview)·107·108.
+
+**COMPOUND**: Generator 보고에 "COMPOUND 확인함" 줄 있음. FAIL 없음, 새 항목 없음.
+
+**Orchestrator에게**: 모든 완료 조건이 PASS이지만 완료 조건 11은 사람 확인이고, 큰 파일(상한+64KiB 초과) 413이 화면에 연결 오류로 보이는 위험이 실제로 확인됐으므로 사용자에게 선택지를 올려 결정을 받은 뒤 `done` 처리. 결정 전까지는 PARTIAL.
 
 ## 블로커·열린 항목
 

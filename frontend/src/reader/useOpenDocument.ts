@@ -4,6 +4,9 @@ import { FIRST_END, FIRST_START, INITIAL, reduce } from "./session";
 
 const defaultApi = createApi();
 
+/** 업로드 상한 30 MiB(서버 `MAX_UPLOAD_BYTES`와 같은 값, DEC-104·109). 이하 허용, +1바이트부터 거절. */
+export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
+
 /** 파일 선택 → 업로드(변환 아님) → 첫 구간 [1–5] 요청. 이후 구간 요청은 `requestMore`(한 번에 하나). 상태는 메모리에만 둔다. */
 export function useOpenDocument(api: Api = defaultApi) {
   const [session, dispatch] = useReducer(reduce, INITIAL);
@@ -15,6 +18,11 @@ export function useOpenDocument(api: Api = defaultApi) {
       const id = ++run.current;
       busy.current = false;
       dispatch({ type: "pick", file });
+      if (file.size > MAX_UPLOAD_BYTES) {
+        // DEC-109: 서버 413은 큰 본문에서 연결 종료로 보일 수 있어 선택 직후 보내지 않고 같은 오류로 처리한다. 서버 검사는 그대로(이중 방어).
+        dispatch({ type: "failed", code: "file_too_large" });
+        return;
+      }
       try {
         const document = await api.uploadDocument(file);
         if (id !== run.current) return;

@@ -77,6 +77,7 @@ const ERRORS: [string, string, string][] = [
   ["no_text_layer", "텍스트층이 없는 PDF", "no text layer"],
   ["parse_failed", "변환하지 못했습니다", "Could not convert"],
   ["network", "서버에 연결하지 못했습니다", "Could not reach the server"],
+  ["file_too_large", "30MB를 넘어", "larger than 30 MB"],
 ];
 for (const [code, ko, en] of ERRORS) {
   test(`q_fr001_3 mock: ${code} shows the ko text (then en), no reading screen, and a way to choose another file`, async () => {
@@ -130,4 +131,77 @@ test("q_fr001_1 mock: reader screen without a document tells the user to open on
   setup();
   fireEvent.click(screen.getByRole("button", { name: "한 열 읽기" }));
   expect(screen.getByTestId("reader-empty")).toBeTruthy();
+});
+
+// Q-UI-NOTICE-1 (M, 인수 증거 아님; R은 e2e/test_t17_upload_notice.py)
+const NOTICE_KO = "올린 PDF는 서버가 정상 종료될 때 삭제됩니다. 서버가 강제 종료되면 파일이 남을 수 있으니, 삭제가 필요하면 관리자에게 문의하세요.";
+const NOTICE_EN = "Uploaded PDFs are deleted when the server shuts down normally. If the server is force-stopped, files may remain, so please contact the administrator if you need them deleted.";
+
+test("q_ui_notice_1 mock: retention notice shows exact ko/en text with no live-region role, stays on error, absent on reading screen", async () => {
+  const { up, seg, pick } = setup();
+  const n = () => screen.getByTestId("open-retention-notice");
+  expect(n().textContent).toBe(NOTICE_KO);
+  expect(n().tagName).toBe("P");
+  expect(n().getAttribute("role")).toBeNull();
+  expect(n().getAttribute("aria-live")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  expect(n().textContent).toBe(NOTICE_EN);
+  fireEvent.click(screen.getByRole("button", { name: "한국어" }));
+  pick();
+  await act(async () => up.reject(new ApiError("file_too_large")));
+  expect(screen.getByTestId("open-error").getAttribute("data-code")).toBe("file_too_large");
+  expect(n().textContent).toBe(NOTICE_KO); // 오류 중에도 유지
+  expect(document.querySelectorAll('[role="status"],[aria-live],[role="alert"]').length).toBe(1); // 알림 영역 1곳 그대로
+  void seg;
+});
+
+test("q_ui_notice_1 mock: notice is not on the reading screen", async () => {
+  const { up, seg, pick } = setup();
+  pick();
+  await act(async () => up.resolve(DOC));
+  await act(async () => seg.resolve(segmentFixture()));
+  expect(screen.getByTestId("screen-reader")).toBeTruthy();
+  expect(screen.queryByTestId("open-retention-notice")).toBeNull();
+});
+
+// DEC-109: 선택 직후 file.size 사전 검사 (M, 인수는 e2e R). 30 MiB = 31,457,280 이하 허용, +1부터 거절.
+const LIMIT = 31_457_280;
+const sized = (size: number, name = "big.pdf") => {
+  const f = new File(["%PDF"], name, { type: "application/pdf" });
+  Object.defineProperty(f, "size", { value: size });
+  return f;
+};
+const pickFile = (f: File) => fireEvent.change(screen.getByTestId("file-input"), { target: { files: [f] } });
+
+for (const [label, size] of [["limit-1", LIMIT - 1], ["exactly limit", LIMIT]] as const) {
+  test(`q_nf_upload_1 mock: ${label} bytes is sent to the server (no client rejection)`, async () => {
+    const { calls } = setup();
+    pickFile(sized(size));
+    expect(calls).toEqual(["upload"]);
+    expect(screen.queryByTestId("open-error")).toBeNull();
+    expect(screen.getByTestId("open-status")).toBeTruthy();
+  });
+}
+
+test("q_nf_upload_1 mock: limit+1 is rejected before any request, ko then en, and another file can be chosen", async () => {
+  const { calls, up, seg } = setup();
+  pickFile(sized(LIMIT + 1));
+  await act(async () => {});
+  expect(calls).toEqual([]); // fetch 0회: 업로드도 구간 요청도 없음
+  const err = screen.getByTestId("open-error");
+  expect(err.getAttribute("data-code")).toBe("file_too_large");
+  expect(err.textContent).toContain("30MB를 넘어");
+  expect(screen.queryByTestId("screen-reader")).toBeNull();
+  expect(screen.getByTestId("open-retention-notice")).toBeTruthy();
+  expect(live()).toContain("준비 실패");
+  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  expect(screen.getByTestId("open-error").textContent).toContain("larger than 30 MB");
+  const choose = screen.getByTestId("choose-file") as HTMLButtonElement;
+  expect(choose.disabled).toBe(false);
+  expect(choose.textContent).toBe("Choose another file");
+  pickFile(sized(1000, "ok.pdf")); // 이어서 다른 파일 선택 -> 정상 업로드
+  expect(calls).toEqual(["upload"]);
+  await act(async () => up.resolve(DOC));
+  await act(async () => seg.resolve(segmentFixture()));
+  expect(screen.getByTestId("screen-reader")).toBeTruthy();
 });

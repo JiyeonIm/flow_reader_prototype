@@ -12,6 +12,7 @@ export class ApiError extends Error {
 
 const ERROR_KEYS: Record<string, DictKey> = {
   unsupported_file: "error.unsupported_file",
+  file_too_large: "error.file_too_large",
   corrupt_pdf: "error.corrupt_pdf",
   encrypted_pdf: "error.encrypted_pdf",
   document_not_found: "error.document_not_found",

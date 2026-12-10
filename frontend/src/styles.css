@@ -50,6 +50,7 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
 .open-art { margin: 8px 0 12px; padding: 12px; border-radius: 12px; background: var(--art-bg); }
 .open-art .art { display: block; width: 100%; max-width: 280px; height: auto; margin: 0 auto; }
 .open-desc { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.open-notice { margin: 14px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 [data-testid="open-error"] { border: 2px solid var(--accent); border-radius: 8px; padding: 8px; background: var(--sel-bg); }
 .doc-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .doc-head .icon { color: var(--brand); }
