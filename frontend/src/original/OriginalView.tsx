@@ -15,9 +15,10 @@ interface Props {
   onBack: () => void;
 }
 
-/** 원본 보기: 로컬 File의 한 쪽을 PDF.js로 그린다. 쪽 이동 컨트롤은 두지 않는다(진입한 쪽만, DEC-066). */
-export function OriginalView({ file, page, total, engine, onBack }: Props) {
+/** 원본 보기: 로컬 File의 한 쪽을 PDF.js로 그린다. `<` `>`는 같은 PDF의 다른 쪽을 다시 그릴 뿐 서버 요청이 없다(DEC-076). */
+export function OriginalView({ file, page: entryPage, total, engine, onBack }: Props) {
   const t = useT();
+  const [page, setPage] = useState(entryPage); // 현재 보는 쪽: 진입한 쪽으로 시작해 `<` `>`로 바뀐다(복귀 지점은 AppShell의 trip이라 영향 없음)
   const [zoomIdx, setZoomIdx] = useState(0);
   const [handle, setHandle] = useState<PdfHandle | null>(null);
   const [loadErr, setLoadErr] = useState(false);
@@ -29,6 +30,18 @@ export function OriginalView({ file, page, total, engine, onBack }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const zoom = ZOOMS[zoomIdx];
   const pageOk = validPage(page, total) && (handle === null || validPage(page, handle.numPages));
+  const last = Math.min(total, handle?.numPages ?? total);
+  const canNav = !!file && validPage(page, total) && pageOk;
+
+  useEffect(() => setPage(entryPage), [entryPage]);
+  const goPage = (p: number) => {
+    setRendered(null);
+    setPage(p);
+    if (wrap.current) {
+      wrap.current.scrollTop = 0;
+      wrap.current.scrollLeft = 0;
+    }
+  };
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -112,7 +125,15 @@ export function OriginalView({ file, page, total, engine, onBack }: Props) {
         <button type="button" data-testid="back-to-reader" onClick={onBack}>
           {t("original.back")}
         </button>
-        <span data-testid="original-page">{t("original.pageOf", vars)}</span>
+        <button type="button" className="pg-btn" data-testid="page-prev" aria-label={t("original.prev")} disabled={!canNav || page <= 1} onClick={() => goPage(page - 1)}>
+          &lt;
+        </button>
+        <span data-testid="original-page" aria-live="polite">
+          {t("original.pageOf", vars)}
+        </span>
+        <button type="button" className="pg-btn" data-testid="page-next" aria-label={t("original.next")} disabled={!canNav || page >= last} onClick={() => goPage(page + 1)}>
+          &gt;
+        </button>
       </div>
       <div className="orig-zoom" role="group" aria-label={t("original.zoom.aria")}>
         <button type="button" data-testid="zoom-out" disabled={zoomIdx === 0} onClick={() => setZoomIdx((i) => Math.max(0, i - 1))}>

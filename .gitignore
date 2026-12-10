@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 .vite/
 dist/
+*.tsbuildinfo
 
 # 평가·설치 임시 산출물
 docs/evidence/

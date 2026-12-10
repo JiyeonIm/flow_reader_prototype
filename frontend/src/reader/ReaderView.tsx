@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { assetUrl } from "../api/client";
-import type { Segment } from "../api/types";
+import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
 import { buildPages, type Item } from "./model";
@@ -44,7 +44,7 @@ function Figure({ documentId, item, onOpen }: { documentId: string; item: Extrac
 }
 
 /** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
-export function ReaderView({ segment, onOpenOriginal }: { segment: Segment; onOpenOriginal?: OpenOriginal }) {
+export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Block) => void }) {
   const t = useT();
   const pages = buildPages(segment);
   return (
@@ -75,12 +75,20 @@ export function ReaderView({ segment, onOpenOriginal }: { segment: Segment; onOp
                   {open}
                 </Fragment>
               );
+            const marked = bookmarked?.has(b.blockId) ?? false;
+            const bm =
+              onToggleBookmark && it.type === "paragraph" ? (
+                <button type="button" className="bm-btn" data-testid="bookmark-toggle-block" data-for-block={b.blockId} aria-pressed={marked} aria-label={`${t(marked ? "bookmark.remove" : "bookmark.add")}: ${preview(b.text)}`} onClick={() => onToggleBookmark(b)}>
+                  {t(marked ? "bookmark.remove" : "bookmark.add")}
+                </button>
+              ) : null;
             return (
               <Fragment key={b.blockId}>
                 <p className={it.type === "caption" ? "caption" : undefined} data-block-id={b.blockId} data-kind={it.type} data-page={b.page}>
                   {b.text}
                 </p>
                 {open}
+                {bm}
               </Fragment>
             );
           })}

@@ -126,3 +126,25 @@ test("q_fr001_2 mock: opening the original before any document says no original 
   await flush();
   expect(screen.getByTestId("reader-empty")).toBeTruthy();
 });
+
+test("q_fr001_2 mock: paging in the original with > > then back returns to the entry paragraph; names follow the language; no new requests", async () => {
+  const calls = await openReader();
+  const para = screen.getAllByTestId("open-original").find((b) => b.getAttribute("data-entry-kind") === "paragraph" && b.getAttribute("data-page") === "4")!;
+  const block = para.getAttribute("data-for-block")!;
+  fireEvent.click(para);
+  await flush();
+  fireEvent.click(screen.getByTestId("page-next"));
+  fireEvent.click(screen.getByTestId("page-next"));
+  await flush();
+  expect(screen.getByTestId("original-page").textContent).toBe("원본 6쪽 (총 11쪽)");
+  expect(screen.getByRole("button", { name: "이전 쪽" })).toBe(screen.getByTestId("page-prev"));
+  fireEvent.click(screen.getByRole("button", { name: "English" }));
+  await flush();
+  expect(screen.getByRole("button", { name: "Previous page" })).toBe(screen.getByTestId("page-prev"));
+  expect(screen.getByRole("button", { name: "Next page" })).toBe(screen.getByTestId("page-next"));
+  expect(screen.getByTestId("original-page").textContent).toBe("Original page 6 of 11");
+  fireEvent.click(screen.getByTestId("back-to-reader"));
+  await flush();
+  expect(scrolled.at(-1)).toEqual({ id: block, page: "4" }); // 복귀 지점은 진입한 문단(쪽 이동과 무관)
+  expect(calls).toEqual(["upload", "segment 1-5"]);
+});

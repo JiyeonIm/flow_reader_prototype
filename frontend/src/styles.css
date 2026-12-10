@@ -26,7 +26,20 @@ button:disabled { opacity: 0.6; }
 .orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); }
 .original { margin-top: 8px; }
 .orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.pg-btn { min-width: 44px; font-size: 18px; font-weight: 700; }
 .orig-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; border: 1px solid var(--border); }
 .orig-scroll canvas { display: block; background: #fff; }
 [data-testid="original-error"], [data-testid="original-loading"] { margin: 6px 0; padding: 8px; border: 2px solid var(--accent); border-radius: 6px; }
 [data-testid="original-loading"] { border-style: dashed; }
+.segment-panel { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 8px; font-size: 14px; }
+.segment-panel p { margin: 4px 0; }
+.segment-panel select { max-width: 100%; min-height: 44px; font-size: 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; }
+.seg-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+[data-testid="segment-more-error"] { border: 2px solid var(--accent); border-radius: 6px; padding: 8px; margin: 6px 0; }
+#root .segment-panel button { max-width: 100%; }
+.bm-btn { display: block; margin: 2px 0 2px; min-height: 44px; font-size: 13px; }
+.bookmark-panel { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 8px; font-size: 14px; }
+.bookmark-panel ul { list-style: none; margin: 6px 0; padding: 0; }
+.bookmark-panel li { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.bookmark-panel .bm-go { flex: 1 1 12em; min-width: 0; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+.bookmark-panel button { max-width: 100%; }
