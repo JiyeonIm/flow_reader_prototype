@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T11 읽기 설정 3종 done(2026-12-10). 다음은 T12(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T12 통합 QA done(2026-12-10). 다음은 T13(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -42,22 +42,22 @@
 | T08a | 원본 보기 쪽 이동 `<` `>` (T08 후속, 문단 버튼 유지) | done | Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1 | 사용자 지시(2026-12-10 방향 변경: 진입 버튼 유지, 도구줄 없음). T11보다 먼저. 지시서 `docs/tasks/T08a.md`(미완 수정 정리 포함), DEC-075·076 |
 | T11a | 구간 변환 대기 표시 (불확정 막대 + 글자) | done | Q-NF-A11Y-1, Q-UI-CACHE-1, Q-FR003-1~4(회귀) | 사용자 지시(2026-12-10). T11 앞. 지시서 `docs/tasks/T11a.md`, DEC-077~079. 프런트만 |
 | T11 | 읽기 설정 3종 | done | Q-UI003~005 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0(40조합×ko/en×라이트/다크 390px 잘림·겹침 0, 앵커 오차 2px 이하). 신규 DEC-082~085. 360px·실기기는 T12 NOT TESTED. 상세는 평가 기록 |
-| T12 | 통합 QA | todo | 전체 | |
+| T12 | 통합 QA | done | 전체 | Evaluator 라운드 1 전체 PASS, FAIL 0. 느린 검증(real·--parser·전체 e2e 51·새 서버 재현) 직접 실행. 미수행(사유 있음): 실기기·핀치·스크린 리더·reduced-motion 사람 검토. Q-NF-OPS-1 새 터미널 재현은 T13 |
 | T13 | 기능 동결·인계 | todo | Q-NF-OPS-1 | |
 
 ## Must 요구사항 상태
 
 | 요구사항 | 구현 | R 검증 | M 검증 |
 |---|---|---|---|
-| FR-001 | 미착수 | 미실행 | 미실행 |
-| FR-002 | 미착수 | 미실행 | 미실행 |
-| FR-003 | 미착수 | 미실행 | 미실행 |
-| FR-004 | 미착수 | 미실행 | 미실행 |
-| UI-001 | 미착수 | 미실행 | 미실행 |
-| UI-002 | 미착수 | 미실행 | 미실행 |
-| UI-003 | 미착수 | 미실행 | 미실행 |
-| UI-004 | 미착수 | 미실행 | 미실행 |
-| UI-005 | 미착수 | 미실행 | 미실행 |
+| FR-001 | 구현(T04·T07·T08) | PASS (T12, 390px, Q-FR001-1~3) | M은 인수 증거 아님, 별도 판정 없음 |
+| FR-002 | 구현(T05·T07) | PASS (T12, 390·360px, Q-FR002-1~4) | - |
+| FR-003 | 구현(T05·T09) | PASS (T12, 새 서버 프로세스 재현 포함, Q-FR003-1~4) | 실패 주입 UI는 M |
+| FR-004 | 구현(T10) | PASS (T12, 설정 변경·새로고침 후 같은 문단, Q-FR004-1~3) | - |
+| UI-001 | 구현(T06) | PASS (T12, Q-UI001-1·2) | - |
+| UI-002 | 구현(T06) | PASS (T12, Q-UI002-1·2) | 사전 키 집합 VT |
+| UI-003 | 구현(T11) | PASS (T12, Q-UI003-1·2) | - |
+| UI-004 | 구현(T11) | PASS (T12, Q-UI004-1·2) | - |
+| UI-005 | 구현(T11) | PASS (T12, 390·360px 40조합, Q-UI005-1·2) | - |
 
 ## 선행 조건
 
@@ -484,6 +484,33 @@ NOT TESTED: reduced-motion 정지 줄무늬가 "움직임 없는 대기"로 읽�
 NOT TESTED: 360px·실기기(T12 몫, 미수행), Q-UI-CACHE-1의 테마·언어 등 다른 설정 조합과 Q-UI-INDEP-1(저장 차단 컨텍스트)은 T12에서 판정. 왕복 후 위치 오차(약한 단언)는 T12에서 보강 여지.
 
 Orchestrator에게: 완료 조건 전부 PASS. `done` 처리 가능. 새 확인 대기 DEC-082~085를 사용자에게 알릴 것.
+
+### T12 · 라운드 1 · 전체: PASS (완료 조건이 허용하는 사유 있는 미수행 4건 + OPS 부분, 사용자 고지 필요)
+
+| 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| QUALITY 결과 표 Must 항목이 모두 R 판정 또는 사유 있는 미수행 | E2E | PASS | 아래 직접 실행 전부 통과, 표 PASS 주장과 일치 |
+| 실패 항목 재현 절차 | - | PASS | 실패 항목 없음 |
+| 360px·실기기 별도 기록, 미수행 표기 | E2E | PASS | 360px 2개 e2e 통과(40조합 ko 밝게·en 어둡게), 실기기·핀치·스크린리더·reduced-motion 사람 검토는 "미수행" 표기 확인 |
+| §14.3 절차 1~5, 새 서버 프로세스 재현 | E2E | PASS | `T12_EXPECT_COLD=1` T12 단독 12 passed 47.5초 |
+
+실행한 명령(직접, 전부 이번 세션):
+- `init_check.py`: OK 50·WARN 1·FAIL 0, 보호 대상 16개 기준점 동일. `init_check.py --parser`: OK 52·FAIL 0(1–5쪽 37/37·그림 2/2 39.4초, 11쪽 3/3 18.8초)
+- `pytest backend -m "not real"`: 31 passed 3.6초. `pytest backend -m real`: 10 passed 22.6초. `npm --prefix frontend test`: 103 passed
+- `T12_EXPECT_COLD=1 pytest e2e/test_t12_integration.py`: 12 passed. `pytest e2e` 전체: 51 passed 120초
+- 독립 재확인(새 uvicorn): `T05/independent_check.py 8032` FAILS [], `independent_check2.py` FAILS [], `T12/api_check.py sec 8022` FAILS [](로그 키 ⊆ 13, 정답표 본문 12글자 조각 351개 부재, 문서 격리, 쪽 번호 일치, 정상 종료)
+- 실행 뒤 8000·5173·8022·8032 LISTENING 0, `%TEMP%\flowreader-*` 5개로 전과 동일
+
+표본 점검: Q-FR003-3 새 서버 프로세스(cold) PASS, Q-UI-CACHE-1·Q-UI001-2·Q-UI002-2(acceptance 흐름 코드 읽음: 위치 오차 2px 이하, 본문 불변, 카운트 동일 단언 실제 존재), Q-FR002-1·Q-NF-SEC-1·Q-NF-DATA-1·Q-NF-SCALE-1·Q-NF-STAB-1(R: 동시 2요청)·Q-NF-A11Y-1·Q-NF-COMPAT-1(360px) 모두 재확인 PASS. Q-NF-PERF-1은 기록 존재(합격 기준 없음)로 PASS, 수치는 환경 의존(C-08).
+
+NOT TESTED / 미수행(사유 있음, 완료 조건이 허용): 실제 모바일 기기, 실제 핀치 확대, 실제 스크린 리더 청취, reduced-motion 정지 줄무늬의 사람 검토. Q-NF-OPS-1은 "새 터미널 창"이 아니라 새 프로세스로 점검(결과 표에 "부분 기록"으로 정직하게 표기), 시연 환경 재실행은 T13 몫.
+
+지적(비차단): ① QUALITY 5절 위쪽(T04~T08) 옛 행에 "NOT TESTED" 문구가 남아 있어 T12 표와 나란히 보면 혼동 소지(T12 표가 대체한다고 한 줄 주석 권장). ② 원본 왕복 후 위치 오차 약 6px(같은 블록 뷰포트 안이라 QUALITY 기준 충족). ③ 스크롤 읽기 중 머리글 테마·언어 버튼이 화면 밖(DEC-082, 사용자 판단 대상). ④ 독립 스크립트 종료 로그의 "server exit 3"은 Windows 종료 코드로 FAILS [] 및 "shut down gracefully" PASS와 함께 나옴.
+
+금지 사항 점검: 제품 코드·기존 테스트 변경 0(git status: 수정은 PROGRESS·QUALITY 문서뿐, 신규 e2e·지시서), 보호 대상 기준점 동일, 파서 설정(do_ocr=False, generate_picture_images=True) 불변, 외부 LLM 호출 코드 0, 범위 밖 기능 없음, 개인 PDF 미사용.
+의사결정 기록: 새 DEC 없음(테스트·문서만 추가), init_check DECISION 점검 전부 OK(84개, 승인 7건 승인자·일자 있음, 확인 대기 77). COMPOUND 확인 줄 있음. 새 확인 대기 항목 없음.
+
+Orchestrator에게: T12 `done` 처리 가능. 사용자에게 미수행 4건(실기기·핀치·스크린 리더·reduced-motion 사람 검토)과 OPS 새 터미널 재현이 T13 몫임을 알릴 것.
 
 ## 블로커·열린 항목
 
