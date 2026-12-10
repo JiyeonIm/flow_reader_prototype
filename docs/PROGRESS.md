@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-T13 기능 동결·시연 인계 진행 중(2026-12-10 착수). T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T13 기능 동결·시연 인계 done(2026-12-10). T00~T14 전부 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -44,7 +44,7 @@ T13 기능 동결·시연 인계 진행 중(2026-12-10 착수). T14 화면 시�
 | T11 | 읽기 설정 3종 | done | Q-UI003~005 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0(40조합×ko/en×라이트/다크 390px 잘림·겹침 0, 앵커 오차 2px 이하). 신규 DEC-082~085. 360px·실기기는 T12 NOT TESTED. 상세는 평가 기록 |
 | T12 | 통합 QA | done | 전체 | Evaluator 라운드 1 전체 PASS, FAIL 0. 느린 검증(real·--parser·전체 e2e 51·새 서버 재현) 직접 실행. 미수행(사유 있음): 실기기·핀치·스크린 리더·reduced-motion 사람 검토. Q-NF-OPS-1 새 터미널 재현은 T13 |
 | T14 | 화면 시안 스타일 적용 (T13 앞) | done | Q-UI-DESIGN-1, Q-UI-CONTRAST-1, Q-UI-STICKY-1 (+UI 회귀) | 사용자 지시(2026-12-10, "디자인은 PRD 참고"). 시각 스타일만. 지시서 `docs/tasks/T14.md`, DEC-086~088 |
-| T13 | 기능 동결·인계 | in_progress | Q-NF-OPS-1 | T14(디자인) 후 실행 |
+| T13 | 기능 동결·인계 | done | Q-NF-OPS-1 | Evaluator 라운드 1 FAIL 0. NOT TESTED 2건 해소: 사용자가 직접 연 터미널에서 DEMO.md 시연 완료(막힘 없음, 2026-12-10), Orchestrator가 정상 종료 시 세션 폴더 삭제 직접 확인(CTRL_BREAK, 폴더 제거). 동결 14:10 KST. 신규 DEC-090 |
 
 ## Must 요구사항 상태
 
@@ -100,6 +100,58 @@ git status          # backend/.venv, __pycache__ 등이 제외됐는지 확인
 git commit -m "baseline: PRD, planning docs, samples, parser spike, harness"
 ```
 `.gitignore`가 제외하는 것: `backend/.venv/`, `node_modules/`, `__pycache__/`, `docs/evidence/`, `spike/install.log`. 커밋 대상: PRD 두 파일, `samples/`, `spike/out/`, `.claude/agents/`, `docs/`, `scripts/`.
+
+## T13 기능 동결·시연 인계 (Generator 기록, 2026-12-10)
+
+**기능 동결 시각**: 2026-12-10 14:10 KST (T14 커밋 `c19fe3e` 14:06 이후, 작업 트리 깨끗한 상태에서 T13 문서만 추가). 이후 제품 코드·테스트 변경 없음. 합격 판정은 Evaluator 몫이다.
+
+**재현 명령** (새 PowerShell, 저장소 루트, venv 활성화 없음, 포트 8000·5173 비어 있어야 함. `CLAUDE.md` Run commands와 실제가 같아 그 절은 고치지 않았다)
+- 백엔드: `backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000`
+- 프런트(최초 1회 `npm --prefix frontend ci`): `npm --prefix frontend run dev`
+- 브라우저: `http://127.0.0.1:5173/` (`/api`는 8000으로 프록시)
+- 테스트: `backend/.venv/Scripts/python.exe -m pytest backend -m "not real"` · `... -m real` · `npm --prefix frontend test` · `backend/.venv/Scripts/python.exe -m pytest e2e`(서버 자동 기동·종료)
+- 시연 절차와 사전 워밍: `docs/DEMO.md`
+
+**로그 위치**: `%TEMP%\flowreader-*\<documentId>\convert.log.jsonl`(서버 정상 종료 시 세션 폴더와 함께 삭제), 실행 중에는 `GET /api/documents/<documentId>/log`. 이벤트 `open`·`segment_request`·`parse`(`processedPages`)·`cache_hit`.
+
+**Q-NF-OPS-1 재현 결과 (Generator가 실제 서버·실제 파서·실제 브라우저로 실행한 기록, 판정은 Evaluator)**: 새 `powershell.exe -NoProfile`(venv 변수 없음 확인)에서 위 두 명령만으로 기동, 백엔드 응답 1.08초·프런트 포함 1.12초. 샘플 `samples/sample-11p.pdf`로 Python Playwright(시스템 Chrome 390x844) 시나리오를 한 번 재현:
+
+| 단계 | 소요 | 로그 증가 |
+|---|---|---|
+| 열기 + 첫 구간 1–5쪽("총 11쪽", "1–5쪽 준비 완료") | 14.63초(새 서버, 워밍 없음, 모델은 디스크에 있음) | `open`, `segment_request`(1–5), `parse`(1–5, processedPages 1..5) |
+| 다음 구간 | 5.02초, "1–10쪽 준비 완료"·"요청 대기: 11쪽" | `segment_request`(6–10), `parse`(6..10) |
+| 앞 구간 되읽기(구간 선택 1 → 이동) | 즉시 | `segment_request`(1–5), `cache_hit`(1–5), parse 0 |
+| 문단 북마크 추가·목록·이동 | - | 증가 0 |
+| 원본 4쪽 왕복("원본 4쪽 (총 11쪽)") | - | 증가 0 |
+| 세리프·24px·줄 간격 2.0 | - | 증가 0 |
+| 어둡게·English(`data-theme=dark`, `lang=en`, "Pages 1–10 ready") | - | 증가 0 |
+
+전체 이벤트 `open` 1·`segment_request` 3·`parse` 2·`cache_hit` 1, 페이지 오류 0, 11쪽 parse 0. 사전 워밍(3쪽 샘플 선변환) 후 같은 서버에서 `sample-11p.pdf` 첫 구간 5.27초(`cacheHit` false). 측정 환경: 이 PC, 동시 실행 없음, 한 번씩만 측정(C-08, 일반화하지 않음). 서버 정상 종료 확인(`Application shutdown complete`, 종료 0.5초, 강제 종료 없음), 종료 후 8000·5173 리스너 0. `%TEMP%\flowreader-*` 이름 집합은 실행 전후 동일(차이 없음, 기존 6개는 이전 작업 잔여이며 삭제하지 않음).
+
+**커밋 목록** (`git log`, 최신 순)
+```
+c19fe3e T14: apply PRD mockup styling (palette, cards, fixed header), design e2e and evidence tooling
+caa6335 T12: integration QA results, e2e integration tests, Must status update
+bb8db13 chore: ignore personal test PDF; init_check skips git-ignored baseline candidates
+01842cc T11: reading settings (font, size, line spacing) with anchor keeping
+7972c58 T11a: indeterminate waiting indicator for segment requests
+5aa797a T08a-T10: next-segment/re-read, paragraph bookmarks, original page prev/next
+3c24176 T05-T08: segment API, settings/i18n shell, open+read screen, original-page view
+a6de324 fix: store protected files byte-for-byte (.gitattributes -text)
+d0903b4 baseline: PRD, planning docs, samples, parser spike, harness, T03-T04a, T05 (pre-evaluation)
+```
+T13 문서(`docs/DEMO.md`, 이 절, `docs/tasks/T13.md`)는 커밋 전이다.
+
+**최종 검증 결과 요약** (Evaluator 기록 기준, 이 작업에서 다시 돌리지 않음)
+- T12 전체 PASS: Must 9개 R 판정(390·360px, 정답표 전수 대조, 새 서버 프로세스 재현, e2e 51·`-m real`·`--parser`). T14 자동 검증 PASS(대비 4.5:1, 40조합 잘림·겹침 0, 머리글 고정 앵커), 모양 일치는 사용자가 스크린샷으로 확인(2026-12-10).
+- T13에서 한 것: 위 새 프로세스 시나리오 재현(Q-NF-OPS-1의 "새 터미널" 부분은 새 `powershell.exe -NoProfile` 프로세스로 수행한 것이며 사람이 연 별도 터미널 창은 아니다).
+
+**알려진 한계·미수행**
+- 미수행(사유 있음): 실기기, 실제 핀치 확대, 실제 스크린 리더 청취, reduced-motion 정지 줄무늬의 사람 검토. 360px 대비는 측정하지 않음(색 동일).
+- 검증 샘플은 가상 본문 PDF 1종(+3쪽 보조)이며 PC 하나의 결과다. 실제 강의 PDF·텍스트층 없는 PDF·고급 표·수식은 범위 밖 또는 미검증.
+- 모델이 디스크에 없는 첫 환경은 모델 다운로드로 약 2분 추가(이 PC에서는 측정하지 않음).
+- 영속 이어읽기·오프라인·OCR·본문 검색은 범위 밖. 서버 재시작 시 세션 캐시와 문서가 사라진다.
+- DEC 현황: DEC-001~090(결번 D-012) 중 승인 7건(사용자 승인 6건, 사용자 제약 1건), 확인 대기 82건(PRD 작성자 확인·사용자 판단 대기). 핵심 기능·보안·비용 표시 항목(DEC-004·028·029·011·027 등)은 `DECISION.md` 1절과 부록 B. 이번 작업의 새 DEC: DEC-090(시연 워밍 절차).
 
 ## 평가 기록 (Evaluator)
 
@@ -547,6 +599,31 @@ COMPOUND: FAIL이 없어 새 항목 없음.
 NOT TESTED: 모양 일치·읽기 편안함·다크 분위기(사람 검토), 360px 실기기·스크린 리더(T12와 동일 미수행). 대비는 390px 4조합에서만 기록(360px 대비는 색이 같아 영향 없다고 보나 측정은 안 함).
 
 Orchestrator에게: 자동 검증은 전부 PASS. 사용자에게 `docs/evidence/T14/`(PNG 64장·prd11.png·prd21.png·README.txt)를 보여 모양 일치를 확인받은 뒤 `done` 처리 가능. 새 확인 대기 DEC-086~089를 사용자에게 알릴 것.
+
+### T13 · 라운드 1 · 전체: PARTIAL (문서 절차 재현·시나리오 전부 PASS, 사람이 연 별도 터미널 창 수동 시연만 NOT TESTED)
+
+**후속 해소 (Orchestrator, 2026-12-10)**: ① 사용자가 직접 연 터미널에서 docs/DEMO.md 순서대로 시연을 마쳤고 막힌 곳이 없었다고 확인했다. ② 정상 종료 시 세션 폴더 삭제를 직접 확인했다(새 uvicorn 기동, 업로드 201, 실행 중 flowreader-* 폴더에 source.pdf·convert.log.jsonl, CTRL_BREAK 후 `Application shutdown complete`와 폴더 제거, 종료 후 flowreader-* 0개). ③ 사용자 승인으로 임시 폴더 8개 삭제. 결과: 전체 PASS로 처리.
+
+| 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 새 터미널(새 `powershell.exe -NoProfile`)에서 문서 명령만으로 기동 | E2E R | PASS | DEMO.md 0절·CLAUDE.md 명령 그대로 백엔드 8000·프런트 5173 기동, 8초 안에 5173 응답 200. 증거 `docs/evidence/T13/backend.out.txt`, `frontend.out.txt` |
+| DEMO 시나리오 재현(sample-11p.pdf, 390x844 시스템 Chrome) | E2E R | PASS | `docs/evidence/T13/drive.out.txt`·PNG. 준비 중 글자 "1–5쪽 준비 중", "총 11쪽", "1–5쪽 준비 완료", 다음 구간 "1–10쪽 준비 완료"+"요청 대기: 11쪽", 되읽기 live "1–5쪽 준비 완료", 북마크 1건·이동 후 top 99.8px(화면 안), 원본 "원본 4쪽 (총 11쪽)", 다크+English "Pages 1–10 ready", 본문은 한국어 원문, 가로 넘침 390=390, 페이지 오류 0 |
+| DEMO 로그 증거 기술 | E2E R | PASS | 열기 후 open1·segment_request1·parse1(1–5, [1..5]); 다음 구간 후 segment_request2·parse2(6–10 [6..10], 11쪽 없음); 되읽기 후 segment_request3·cache_hit1·parse 증가 0; 북마크·원본·설정·테마·언어 후 증가 0. 최종 open1/segment_request3/parse2/cache_hit1이 DEMO 표와 일치 |
+| 워밍 절차·측정값 | E2E R | PASS | 3쪽 샘플 13.1초 후 11쪽 샘플 5.41초(DEMO 13.2/5.3, 비슷). 14.6초 무워밍 값은 재측정 안 함(Generator 기록 유지, 1회 측정 한계 표기됨) |
+| 동결 시각 "2026-12-10 14:10 KST" | Static | PASS | `date`=2026-12-10 14:10:18 +09:00 (Korea Standard Time), T14 커밋 14:06:11 이후. 평가 시점과 같은 분이라 모순 없음. 셸 date와 Get-Date 모두 KST(+09:00)로 나왔고 시간대 차이 없음. Orchestrator 전달에 따르면 사용자도 현재 14시 12분 KST라고 직접 확인함(사용자 확인은 Orchestrator 전달 기준) |
+| 커밋 목록 = git log | Static | PASS | 9개 해시·메시지 `git log` 최신 순과 동일(대조함) |
+| 금지 사항: 제품 코드·테스트·보호 대상 변경 0 | Static | PASS | `git status`: 변경은 docs/DECISION.md·PROGRESS.md, 신규 docs/DEMO.md·docs/tasks/T13.md뿐. `init_check`: 보호 대상 16개 기준점 동일, FAIL 0 (OK 50·WARN 1·NOT BUILT 1·SKIP 1) |
+| 사람이 연 별도 터미널 창에서의 수동 시연 | - | NOT TESTED | 자동화된 새 프로세스로만 확인(Generator도 동일하게 명시). 필요: 사용자가 DEMO.md 순서대로 직접 1회 시연 |
+
+실행한 명령: `date`; `git log/status/diff --stat`; `backend/.venv/Scripts/python.exe scripts/init_check.py`; 새 `powershell.exe -NoProfile`로 uvicorn·`npm --prefix frontend run dev` 기동; `docs/evidence/T13/drive.py`(Playwright, 평가용 임시 드라이버), `lh.py`(serif·줄 간격 2 적용 확인: computed lineHeight 28px/fontSize 14px = 2.0, 첫 `p` 요소 기준). pytest·vitest·e2e 전체·real·`--parser`는 코드 변경 0이라 영향 없음으로 보고 생략.
+
+PROGRESS T13 절 대조(경미한 불일치, FAIL 아님): DEC 현황 "DEC-001~089, 확인 대기 약 81건"은 실제 DEC-001~090(결번 012), 확인 대기 82·승인 7(init_check 집계)과 어긋남. 90까지 포함해 정정 권고. 무워밍 14.6초는 이번에 재측정하지 않았다. 알려진 한계 절은 실제와 맞음.
+
+금지 사항 점검: 외부 LLM 호출 없음, 파서 설정·정답표·원고 변경 없음(해시 동일), 개인 PDF `samples/[CV]*.pdf` 사용 안 함, 범위 밖 기능 없음. 의사결정 기록: DEC-090은 7개 필드 완비, Status 확인 대기, 목록 표·부록 B·변경 로그 반영, init_check DECISION 점검 전부 OK(89개 항목, 중복 없음). 승인 무단 표기 없음. 워밍은 사용자 수동 절차이며 자동 선처리가 아니라는 점이 DEC-090에 기록됨. 새 확인 대기: DEC-090.
+
+%TEMP%lowreader-* 전후 차이(이름만): 전 6개(5wsb5scf, 6w9i_2__, eahddvvt, mn45dhzr, r3j2vcpk, weuso5yw), 후 8개. 새로 생긴 e5bsmpd3, hxa2kd9c는 이 평가가 서버를 강제 종료(taskkill)해서 남은 것이다. 숨김 창이라 Ctrl+C가 불가했다. 삭제하지 않았다. 따라서 이번 평가에서는 정상 종료 정리 동작을 직접 확인하지 못했다(Generator 기록 및 T12 증거만 있음, NOT TESTED).
+
+Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2건(사람 창 수동 시연, 정상 종료 시 세션 폴더 삭제)을 사용자에게 알리고, DEC 현황 숫자 정정을 권한다. 그 외 `done` 처리 가능.
 
 ## 블로커·열린 항목
 
