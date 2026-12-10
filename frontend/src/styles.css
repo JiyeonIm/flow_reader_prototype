@@ -59,12 +59,15 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
 .reader p { margin: 0.6em 0; }
 .page { border-top: 1px solid var(--border); margin-top: 12px; }
 .page-mark, .notext { color: var(--muted); font-size: 14px; margin: 6px 0; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 8px; }
+.page-head .page-mark { margin: 6px 0; }
 .notext { border: 1px dashed var(--border-strong); border-radius: 8px; padding: 6px 8px; }
 .fig { margin: 1em 0; padding: 0; }
 .fig img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
 .fig figcaption, .reader .caption { font-size: 0.9em; margin-top: 4px; color: var(--muted); }
 .reader [data-block-id], .reader .page { scroll-margin-top: 8px; }
 .orig-btn { display: block; margin: 2px 0 8px; min-height: 44px; font-size: 13px; color: var(--accent); background: transparent; border-radius: 8px; }
+.orig-btn[data-entry-kind="page"] { margin: 0 0 0 auto; min-width: 44px; padding: 0 10px; border-color: var(--border-strong); }
 .orig-btn[data-entry-kind="figure"] { width: 100%; font-size: 14px; font-weight: 700; background: var(--brand-bg); color: var(--brand-fg); border-color: var(--brand-bg); }
 .original { margin-top: 0; }
 .orig-bar, .orig-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
@@ -79,7 +82,8 @@ main[data-testid="screen-open"] > h2 { border-bottom: 0; padding-bottom: 0; font
 .seg-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 [data-testid="segment-more-error"] { border: 2px solid var(--accent); border-radius: 8px; padding: 8px; margin: 6px 0; background: var(--sel-bg); }
 #root .segment-panel button { max-width: 100%; }
-.bm-btn { display: block; margin: 2px 0 2px; min-height: 44px; font-size: 13px; }
+.bm-btn { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: calc(var(--reader-size, 18px) * -0.6) 0 0 auto; min-width: 44px; min-height: 44px; font-size: 13px; }
+.bm-btn .icon { width: 16px; height: 16px; }
 .bookmark-panel { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 8px; font-size: 14px; }
 .bookmark-panel ul { list-style: none; margin: 6px 0; padding: 0; }
 .bookmark-panel li { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }

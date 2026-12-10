@@ -27,6 +27,15 @@ export function ArrowIcon({ className = "icon" }: { className?: string }) {
   );
 }
 
+/** 북마크 리본(DEC-094): 추가 전은 외곽선, 추가 후는 채움. 글자·title 없는 장식. */
+export function RibbonIcon({ filled = false, className = "icon" }: { filled?: boolean; className?: string }) {
+  return (
+    <svg className={className} {...deco} fill={filled ? "currentColor" : "none"} data-filled={filled ? "true" : "false"}>
+      <path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4-6 4V4a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+}
+
 /** 열기 화면 삽화: 펼친 책(장식). */
 export function BookArt() {
   return (

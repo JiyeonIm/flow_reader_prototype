@@ -175,8 +175,18 @@ def overflow(page):
     )
 
 
+def enter_original(page, bid):
+    """T15(DEC-091·093): bid가 속한 쪽의 쪽 머리 버튼으로 원본에 든다. 문단 버튼이 없어졌다.
+    호출 전에 bid가 뷰포트 상단(읽던 블록)이면 복귀 앵커가 bid다. 머리 버튼이 화면 밖일 수 있어 dispatch로 누른다."""
+    n = page.evaluate(
+        """(id) => [...document.querySelectorAll('[data-testid="reader-body"] [data-block-id]')].find(x => x.dataset.blockId === id).dataset.page""",
+        bid,
+    )
+    page.locator(f'[data-testid="reader-body"] section.page[data-page="{n}"] [data-entry-kind="page"]').dispatch_event("click")
+
+
 def to_original_and_back(page, bid):
-    page.locator(f'[data-testid="open-original"][data-for-block="{bid}"]').click()
+    enter_original(page, bid)
     page.get_by_test_id("original-view").wait_for()
     page.get_by_test_id("original-canvas").wait_for(timeout=60_000)
     assert page.get_by_test_id("original-page").inner_text().startswith(("원본 4쪽", "Original page 4")), page.get_by_test_id("original-page").inner_text()
@@ -298,7 +308,9 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     assert stored(pg)["theme"] == "dark" and stored(pg)["lang"] == "en"
 
     # 3단계(원본 보기): 같은 블록의 원본 4쪽에서 테마·언어를 다시 바꾸고(실제 클릭) 복귀
-    pg.locator(f'[data-testid="open-original"][data-for-block="{bid}"]').click()
+    scroll_to(pg, bid)  # T15: 같은 블록이 읽던 블록(뷰포트 상단)인 상태에서 쪽 버튼으로 진입
+    top0 = top_of(pg, bid)
+    enter_original(pg, bid)
     pg.get_by_test_id("original-view").wait_for()
     pg.get_by_test_id("original-canvas").wait_for(timeout=60_000)
     assert pg.get_by_test_id("original-page").inner_text().startswith("Original page 4")
@@ -317,6 +329,7 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     assert applied(pg)["theme"] == "light" and applied(pg)["lang"] == "ko"
 
     # 4단계: 읽기 설정 3종 변경 + 원본 왕복. 앵커 유지, parse 0 (왕복에서 생긴 위치 오차는 위에서 기록했고, 여기서는 복귀 위치가 기준)
+    scroll_to(pg, bid)  # T15: 복귀 착지(머리글 아래)에서는 앞 블록이 읽던 블록이 될 수 있어 bid를 읽던 블록으로 다시 둔다(앵커 단언은 그대로)
     top0 = top_of(pg, bid)
     panel(pg)
     pick(pg, "font-group", "serif")
@@ -325,8 +338,9 @@ def test_q_ui001_2_q_ui002_2_q_fr001_2_real_acceptance_steps_2_to_5_theme_lang_r
     assert abs(top_of(pg, bid) - top0) <= 2
     assert applied(pg) == {"theme": "light", "lang": "ko", "font": "serif", "size": 22, "lh": 1.8}
     pg.get_by_test_id("reading-settings-toggle").click()  # 패널 닫기
+    scroll_to(pg, bid)  # T15: 읽던 블록 = bid
     top1 = top_of(pg, bid)
-    pg.locator(f'[data-testid="open-original"][data-for-block="{bid}"]').click()
+    enter_original(pg, bid)
     pg.get_by_test_id("original-view").wait_for()
     pg.get_by_test_id("original-canvas").wait_for(timeout=60_000)
     pg.get_by_test_id("back-to-reader").click()

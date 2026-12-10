@@ -43,6 +43,23 @@ test("q_fr002_4 unit: an entry without a block (no-text page) returns to that pa
   expect(findReturnTarget(document, { page: 9, blockId: null, readingBlockId: null })).toBeNull();
 });
 
+test("q_ui_pageentry_1 unit: return priority by entry kind (DEC-093): figure > its block; page > reading block else page section; no-text > page section else reading block; menu > reading block", () => {
+  body({ a: -50, b: 120, c: 900 }); // 읽던 블록 = b
+  const page3 = (t: ReturnType<typeof makeTrip>) => findReturnTarget(document, t)?.matches('section.page[data-page="3"]');
+  // 그림: 그 그림 블록
+  expect(findReturnTarget(document, makeTrip({ page: 3, blockId: "c", kind: "figure" }, document))?.dataset.blockId).toBe("c");
+  // 쪽 버튼: 읽던 블록이 있으면 그 블록(다른 쪽이어도), 없으면 쪽 구분
+  expect(findReturnTarget(document, makeTrip({ page: 3, blockId: null, kind: "page" }, document))?.dataset.blockId).toBe("b");
+  body({ a: -50, b: -10, c: -5 }); // 읽던 블록 없음
+  expect(page3(makeTrip({ page: 3, blockId: null, kind: "page" }, document))).toBe(true);
+  // 쪽 안내: 쪽 구분이 먼저, 쪽 구분이 없으면 읽던 블록
+  body({ a: -50, b: 120, c: 900 });
+  expect(page3(makeTrip({ page: 3, blockId: null, kind: "no-text" }, document))).toBe(true);
+  expect(findReturnTarget(document, makeTrip({ page: 9, blockId: null, kind: "no-text" }, document))?.dataset.blockId).toBe("b");
+  // 메뉴(kind 없음, 읽던 블록의 진입): 그 블록
+  expect(findReturnTarget(document, makeTrip({ page: 1, blockId: "b" }, document))?.dataset.blockId).toBe("b");
+});
+
 test("q_fr001_2 unit: outputScale never drops below 1 and caps canvas pixels", () => {
   expect(outputScale(0, 366, 500)).toBe(1);
   expect(outputScale(3, 366, 500)).toBe(3);

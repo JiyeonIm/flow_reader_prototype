@@ -111,9 +111,13 @@ def test_q_fr001_2_real_paging_bounds_disable_prev_on_1_and_next_on_11_and_retur
     p4 = next(b for b in KEY["blocks"] if b["page"] == 4 and b["kind"] == "paragraph")
     para = page.locator('[data-testid="reader-body"] p[data-kind="paragraph"][data-page="4"]').first
     assert ns(para.inner_text()) == ns(p4["text"])
-    btn = entry_button(para)
+    btn = page.locator('[data-testid="reader-body"] section.page[data-page="4"] [data-entry-kind="page"]')  # T15: 문단 버튼 -> 쪽 머리 버튼
     btn.scroll_into_view_if_needed()
-    block = btn.get_attribute("data-for-block")
+    page.wait_for_timeout(200)
+    block = page.evaluate(  # 진입 순간 읽던 블록(topBlock 정의와 같은 기준, DEC-093)
+        """() => { const e = [...document.querySelectorAll('[data-testid="reader-body"] [data-block-id]')].find(x => x.getBoundingClientRect().bottom > 1); return e ? e.dataset.blockId : null; }"""
+    )
+    assert block
     btn.click()
     page.get_by_test_id("screen-original").wait_for()
     wait_rendered(page, 4)
@@ -136,7 +140,7 @@ def test_q_fr001_2_real_paging_bounds_disable_prev_on_1_and_next_on_11_and_retur
     # 복귀: 진입한 문단이 뷰포트 안
     page.get_by_test_id("back-to-reader").click()
     page.get_by_test_id("screen-reader").wait_for()
-    target = page.locator(f'[data-testid="reader-body"] p[data-block-id="{block}"]')
+    target = page.locator(f'[data-testid="reader-body"] [data-block-id="{block}"]')
     assert in_viewport(page, target)
 
 

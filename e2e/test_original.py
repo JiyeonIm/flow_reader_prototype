@@ -61,6 +61,11 @@ def entry_button(loc):
     return loc.locator("xpath=following-sibling::button[1]")
 
 
+def page_entry(page, n):
+    """쪽 n의 머리줄 원본 진입 버튼(T15, DEC-091·092)."""
+    return page.locator(f'[data-testid="reader-body"] section.page[data-page="{n}"] [data-entry-kind="page"]')
+
+
 def watch(page):
     reqs = []
     page.on("request", lambda r: reqs.append((r.method, r.url)))
@@ -137,7 +142,7 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     p2 = next(b for b in KEY["blocks"] if b["page"] == 2 and b["kind"] == "paragraph")
     para = page.locator('[data-testid="reader-body"] p[data-kind="paragraph"][data-page="2"]').first
     assert ns(para.inner_text()) == ns(p2["text"])
-    pbtn = entry_button(para)
+    pbtn = page_entry(page, 2)
     assert pbtn.inner_text() == "원본 2쪽 보기"
     n2 = len(reqs)
 
@@ -146,7 +151,7 @@ def test_q_fr001_2_q_fr002_4_q_ui_cache_1_real_figure_source_opens_answer_page_a
     page.get_by_role("button", name="English").dispatch_event("click")
     page.wait_for_function("document.documentElement.lang === 'en'")
     para.scroll_into_view_if_needed()
-    pbtn = entry_button(para)
+    pbtn = page_entry(page, 2)
     assert pbtn.inner_text() == "View original page 2"
     pbtn.click()
     page.get_by_test_id("original-view").wait_for()
@@ -266,7 +271,7 @@ def enter_with_fake_segment(page, page_no):
 
 def test_q_fr001_2_mock_invalid_original_page_number_shows_message_and_back(page):
     enter_with_fake_segment(page, 99)  # 11쪽 문서에 99쪽
-    entry_button(page.locator('p[data-page="99"]')).click()
+    page_entry(page, 99).click()
     err = page.get_by_test_id("original-error")
     err.wait_for()
     assert err.get_attribute("data-kind") == "bad-page"
@@ -283,7 +288,7 @@ def test_q_fr001_2_mock_pdfjs_failure_shows_message_retry_and_back(page):
     # 워커 파일 요청을 막아 PDF.js가 문서를 열지 못하는 상황을 만든다
     enter_with_fake_segment(page, 2)
     page.route(re.compile(r".*pdf\.worker.*"), lambda route: route.abort())
-    entry_button(page.locator('p[data-page="1"]')).click()
+    page_entry(page, 1).click()
     err = page.get_by_test_id("original-error")
     err.wait_for(timeout=30_000)
     assert err.get_attribute("data-kind") in ("load", "render")

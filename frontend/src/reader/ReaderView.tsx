@@ -3,6 +3,7 @@ import { assetUrl } from "../api/client";
 import type { Block, Segment } from "../api/types";
 import { useT } from "../i18n";
 import type { Entry } from "../original/roundtrip";
+import { RibbonIcon } from "../ui/icons";
 import { readingVars } from "../settings/readingStyle";
 import { useSettings } from "../settings/SettingsContext";
 import { buildPages, type Item } from "./model";
@@ -10,9 +11,9 @@ import { buildPages, type Item } from "./model";
 type OpenOriginal = (entry: Entry) => void;
 
 /** 원본 쪽 보기 진입 버튼. 블록 요소 밖(바로 뒤 형제)에 둬서 블록 텍스트·구조를 바꾸지 않는다(DEC-065). */
-function OriginalButton({ entry, label, preview, kind, onOpen }: { entry: Entry; label: string; preview?: string; kind: string; onOpen: OpenOriginal }) {
+function OriginalButton({ entry, label, kind, onOpen }: { entry: Entry; label: string; kind: "figure" | "page" | "no-text"; onOpen: OpenOriginal }) {
   return (
-    <button type="button" className="orig-btn" data-testid="open-original" data-entry-kind={kind} data-for-block={entry.blockId ?? undefined} data-page={entry.page} aria-label={preview ? `${label}: ${preview}` : undefined} onClick={() => onOpen(entry)}>
+    <button type="button" className="orig-btn" data-testid="open-original" data-entry-kind={kind} data-for-block={entry.blockId ?? undefined} data-page={entry.page} onClick={() => onOpen(entry)}>
       {label}
     </button>
   );
@@ -40,7 +41,7 @@ function Figure({ documentId, item, onOpen }: { documentId: string; item: Extrac
         </figcaption>
       )}
     </figure>
-    {onOpen && <OriginalButton entry={{ page: block.page, blockId: block.blockId }} label={t("reader.original.figure", { page: String(block.page) })} kind="figure" onOpen={onOpen} />}
+    {onOpen && <OriginalButton entry={{ page: block.page, blockId: block.blockId, kind: "figure" }} label={t("reader.original.figure", { page: String(block.page) })} kind="figure" onOpen={onOpen} />}
     </>
   );
 }
@@ -54,34 +55,32 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
     <div className="reader" data-testid="reader-body" style={readingVars(settings) as CSSProperties}>
       {pages.map((g) => (
         <section key={g.page} className="page" data-page={g.page} aria-label={t("reader.page", { page: String(g.page) })}>
-          <p className="page-mark" data-testid="page-mark">
-            {t("reader.page", { page: String(g.page) })}
-          </p>
+          <div className="page-head">
+            <p className="page-mark" data-testid="page-mark">
+              {t("reader.page", { page: String(g.page) })}
+            </p>
+            {!g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null, kind: "page" }} label={t("reader.original.page", { page: String(g.page) })} kind="page" onOpen={onOpenOriginal} />}
+          </div>
           {g.noText && (
             <p className="notext" data-testid="no-text-notice">
               {t("reader.noText")}
             </p>
           )}
-          {g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null }} label={t("reader.original.page", { page: String(g.page) })} kind="no-text" onOpen={onOpenOriginal} />}
+          {g.noText && onOpenOriginal && <OriginalButton entry={{ page: g.page, blockId: null, kind: "no-text" }} label={t("reader.original.page", { page: String(g.page) })} kind="no-text" onOpen={onOpenOriginal} />}
           {g.items.map((it) => {
             const b = it.block;
             if (it.type === "figure") return <Figure key={b.blockId} documentId={segment.documentId} item={it} onOpen={onOpenOriginal} />;
-            const open = onOpenOriginal && (
-              <OriginalButton entry={{ page: b.page, blockId: b.blockId }} label={t("reader.original.page", { page: String(b.page) })} preview={preview(b.text)} kind={it.type} onOpen={onOpenOriginal} />
-            );
             if (it.type === "heading")
               return (
-                <Fragment key={b.blockId}>
-                  <h3 data-block-id={b.blockId} data-kind="heading" data-page={b.page}>
-                    {b.text}
-                  </h3>
-                  {open}
-                </Fragment>
+                <h3 key={b.blockId} data-block-id={b.blockId} data-kind="heading" data-page={b.page}>
+                  {b.text}
+                </h3>
               );
             const marked = bookmarked?.has(b.blockId) ?? false;
             const bm =
               onToggleBookmark && it.type === "paragraph" ? (
                 <button type="button" className="bm-btn" data-testid="bookmark-toggle-block" data-for-block={b.blockId} aria-pressed={marked} aria-label={`${t(marked ? "bookmark.remove" : "bookmark.add")}: ${preview(b.text)}`} onClick={() => onToggleBookmark(b)}>
+                  <RibbonIcon filled={marked} />
                   {t(marked ? "bookmark.remove" : "bookmark.add")}
                 </button>
               ) : null;
@@ -90,7 +89,6 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
                 <p className={it.type === "caption" ? "caption" : undefined} data-block-id={b.blockId} data-kind={it.type} data-page={b.page}>
                   {b.text}
                 </p>
-                {open}
                 {bm}
               </Fragment>
             );

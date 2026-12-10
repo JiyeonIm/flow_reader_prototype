@@ -230,8 +230,8 @@ READER_ITEMS = [
     ("doc-info", '[data-testid="doc-info"]', "text"),
     ("figure source button", ".orig-btn[data-entry-kind='figure']", "text"),
     ("figure source button fill", ".orig-btn[data-entry-kind='figure']", "fill"),
-    ("orig-btn paragraph", ".orig-btn[data-entry-kind='paragraph']", "text"),
-    ("orig-btn paragraph border", ".orig-btn[data-entry-kind='paragraph']", "border"),
+    ("orig-btn page", ".orig-btn[data-entry-kind='page']", "text"),
+    ("orig-btn page border", ".orig-btn[data-entry-kind='page']", "border"),
     ("secondary bm-btn", ".bm-btn", "text"),
     ("secondary bm-btn border", ".bm-btn", "border"),
     ("segment panel text", '[data-testid="segment-status"]', "text"),
@@ -447,8 +447,10 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     assert counts(pg, doc) == base  # parse·cache_hit·segment_request·open 증가 0
 
     # 원본 보기 -> 읽기로 돌아가기 : 착지 블록이 고정 영역 아래
-    pg.locator(f'[data-testid="open-original"][data-for-block="{bid}"]').scroll_into_view_if_needed()
-    pg.locator(f'[data-testid="open-original"][data-for-block="{bid}"]').click()
+    # T15: 문단 버튼 -> bid가 읽던 블록인 상태에서 그 쪽의 쪽 머리 버튼(화면 밖이라 dispatch)
+    scroll_block_to(pg, f'[data-block-id="{bid}"]', 0)  # bid가 읽던 블록(뷰포트 상단)
+    bpage = pg.evaluate("(id) => [...document.querySelectorAll('[data-testid=\"reader-body\"] [data-block-id]')].find(x => x.dataset.blockId === id).dataset.page", bid)
+    pg.locator(f'[data-testid="reader-body"] section.page[data-page="{bpage}"] [data-entry-kind="page"]').dispatch_event("click")
     tid(pg, "original-canvas").wait_for(timeout=60_000)
     assert pg.evaluate("scrollY") == 0
     assert pg.evaluate("document.querySelector('[data-testid=original-canvas]').getBoundingClientRect().top") >= header_bottom(pg) - 1

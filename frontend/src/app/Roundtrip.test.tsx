@@ -64,15 +64,16 @@ test("q_fr001_2 mock: figure source opens the figure's page; back returns to the
   expect(calls).toEqual(["upload", "segment 1-5"]);
 });
 
-test("q_fr002_4 mock: paragraph, heading and no-text-page entries exist and each opens its own page", async () => {
+test("q_fr002_4 mock: page-head, figure and no-text-page entries exist (no paragraph/heading/caption buttons) and each opens its own page", async () => {
   await openReader();
   const labelled = screen.getAllByTestId("open-original");
   const byKind = (k: string) => labelled.filter((b) => b.getAttribute("data-entry-kind") === k);
-  expect(byKind("paragraph").length).toBeGreaterThan(0);
-  expect(byKind("heading").length).toBe(1);
+  expect(byKind("page").length).toBe(3); // 텍스트층 있는 쪽 1·2·4쪽(3쪽은 noText) 각 1개 (T15, DEC-091)
+  expect(byKind("page").map((b) => b.getAttribute("data-page"))).toEqual(["1", "2", "4"]);
+  for (const k of ["paragraph", "heading", "caption"]) expect(byKind(k).length).toBe(0);
   expect(byKind("figure").length).toBe(1);
   expect(byKind("no-text").length).toBe(1); // noTextPages=[3]
-  fireEvent.click(byKind("paragraph").find((b) => b.getAttribute("data-page") === "4")!);
+  fireEvent.click(byKind("page").find((b) => b.getAttribute("data-page") === "4")!);
   await flush();
   expect(screen.getByTestId("original-page").textContent).toBe("원본 4쪽 (총 11쪽)");
   fireEvent.click(screen.getByTestId("back-to-reader"));
@@ -127,10 +128,9 @@ test("q_fr001_2 mock: opening the original before any document says no original 
   expect(screen.getByTestId("reader-empty")).toBeTruthy();
 });
 
-test("q_fr001_2 mock: paging in the original with > > then back returns to the entry paragraph; names follow the language; no new requests", async () => {
+test("q_fr001_2 mock: paging in the original with > > then back returns to the entry page head (no reading block in jsdom); names follow the language; no new requests", async () => {
   const calls = await openReader();
-  const para = screen.getAllByTestId("open-original").find((b) => b.getAttribute("data-entry-kind") === "paragraph" && b.getAttribute("data-page") === "4")!;
-  const block = para.getAttribute("data-for-block")!;
+  const para = screen.getAllByTestId("open-original").find((b) => b.getAttribute("data-entry-kind") === "page" && b.getAttribute("data-page") === "4")!;
   fireEvent.click(para);
   await flush();
   fireEvent.click(screen.getByTestId("page-next"));
@@ -145,6 +145,6 @@ test("q_fr001_2 mock: paging in the original with > > then back returns to the e
   expect(screen.getByTestId("original-page").textContent).toBe("Original page 6 of 11");
   fireEvent.click(screen.getByTestId("back-to-reader"));
   await flush();
-  expect(scrolled.at(-1)).toEqual({ id: block, page: "4" }); // 복귀 지점은 진입한 문단(쪽 이동과 무관)
+  expect(scrolled.at(-1)).toEqual({ id: null, page: "4" }); // 읽던 블록이 없어 쪽 구분(쪽 이동과 무관, DEC-093)
   expect(calls).toEqual(["upload", "segment 1-5"]);
 });
