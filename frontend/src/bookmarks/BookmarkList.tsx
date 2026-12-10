@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { useT } from "../i18n";
+import { PreparingIndicator } from "../reader/PreparingIndicator";
 import type { Bookmark } from "./bookmarks";
 
 interface Props {
   items: Bookmark[];
   saveFailed: boolean;
   busy: boolean; // 구간 요청 중에는 이동을 막는다(DEC-071·074)
+  waiting?: boolean; // 북마크 선택으로 미준비 구간을 요청하는 중: 목록 안 대기 표시(DEC-078·080)
+  waitRange?: string; // 요청 중인 구간 라벨(예: "6–10쪽")
   onSelect: (b: Bookmark) => void;
   onRemove: (b: Bookmark) => void;
 }
 
 /** 현재 PDF의 북마크 목록(접이식, DEC-073). 상태는 색이 아닌 글자. */
-export function BookmarkList({ items, saveFailed, busy, onSelect, onRemove }: Props) {
+export function BookmarkList({ items, saveFailed, busy, waiting = false, waitRange = "", onSelect, onRemove }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   return (
@@ -38,6 +41,7 @@ export function BookmarkList({ items, saveFailed, busy, onSelect, onRemove }: Pr
               ))}
             </ul>
           )}
+          {waiting && <PreparingIndicator testId="bookmark-wait-status" text={t("segment.preparing", { range: waitRange })} />}
         </div>
       )}
     </section>

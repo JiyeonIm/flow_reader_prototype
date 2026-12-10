@@ -35,6 +35,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const [bmNote, setBmNote] = useState<{ kind: "added" | "removed" | "moved"; page: number } | null>(null);
   const [moved, setMoved] = useState<{ page: number } | null>(null); // 북마크 이동이 끝남(알림용)
   const [jump, setJump] = useState<{ blockId: string; page: number } | null>(null); // 북마크 이동 뒤 스크롤할 블록
+  const [bmWaiting, setBmWaiting] = useState(false); // 북마크 선택으로 미준비 구간을 요청 중(목록 안 대기 표시, DEC-080)
   const [trip, setTrip] = useState<Trip | null>(null); // 원본으로 나가기 전 읽던 블록·원본 쪽
 
   const go = (s: Screen) => {
@@ -149,7 +150,15 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
     const ready = session.segments.some((g) => g.startPage <= b.page && b.page <= g.endPage);
     if (!ready) {
       const slot = slots(session.document.totalPages).find((r) => r.start <= b.page && b.page <= r.end);
-      if (!slot || !(await onRequest(slot.start, slot.end, false))) return;
+      if (!slot) return;
+      setBmWaiting(true); // 목록 안 대기 표시용 출처 구분(DEC-080)
+      let ok = false;
+      try {
+        ok = await onRequest(slot.start, slot.end, false);
+      } finally {
+        setBmWaiting(false);
+      }
+      if (!ok) return;
     }
     setJump({ blockId: b.blockId, page: b.page });
   };
@@ -222,6 +231,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
                   items={bookmarks.items}
                   saveFailed={bookmarks.saveFailed}
                   busy={session.more?.state === "loading"}
+                  waiting={bmWaiting && session.more?.state === "loading"}
+                  waitRange={session.more ? rangeLabel(t, session.more.start, session.more.end) : ""}
                   onSelect={onSelectBookmark}
                   onRemove={(b) => {
                     bookmarks.remove(b.blockId);

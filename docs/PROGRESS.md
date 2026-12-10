@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T08a(원본 보기 쪽 이동, `docs/tasks/T08a.md`) done. 다음은 T11(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T11a(구간 변환 대기 표시, `docs/tasks/T11a.md`) done, 2026-12-10. 다음은 T11(지시 대기). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -40,6 +40,7 @@
 | T09 | 다음 구간·되읽기 | done | Q-FR003-1~4 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0. DEC-029(③)·030(①) 임시안으로 구현, Status 확인 대기 유지. 신규 DEC-070·071. Q-FR003-3의 새 서버 프로세스 재현은 T12 NOT TESTED. 상세는 평가 기록 |
 | T10 | 문단 북마크 | done | Q-FR004-1~3 | Evaluator 라운드 1: 완료 조건 전부 PASS, FAIL 0. 설정 변경 후 같은 문단은 설정 UI가 T11이라 저장 키 방식 부분 판정. 신규 DEC-072~074. 상세는 평가 기록 |
 | T08a | 원본 보기 쪽 이동 `<` `>` (T08 후속, 문단 버튼 유지) | done | Q-FR001-2, Q-FR002-4, Q-UI-CACHE-1 | 사용자 지시(2026-12-10 방향 변경: 진입 버튼 유지, 도구줄 없음). T11보다 먼저. 지시서 `docs/tasks/T08a.md`(미완 수정 정리 포함), DEC-075·076 |
+| T11a | 구간 변환 대기 표시 (불확정 막대 + 글자) | done | Q-NF-A11Y-1, Q-UI-CACHE-1, Q-FR003-1~4(회귀) | 사용자 지시(2026-12-10). T11 앞. 지시서 `docs/tasks/T11a.md`, DEC-077~079. 프런트만 |
 | T11 | 읽기 설정 3종 | todo | Q-UI003~005 | |
 | T12 | 통합 QA | todo | 전체 | |
 | T13 | 기능 동결·인계 | todo | Q-NF-OPS-1 | |
@@ -420,6 +421,48 @@ Orchestrator에게: T09 `done` 처리 가능(FAIL 없음). 사용자 알림: DEC
 
 Orchestrator에게: FAIL 없음. NOT TESTED 항목(설정 조합·360px·실기기)은 T11·T12 몫이며 사용자에게 알린 뒤 done 처리 가능. 새 확인 대기 DEC-072·073·074 보고 필요.
 
+### T08a · 라운드 1 · 전체: PASS
+| 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 읽기 화면 HEAD 동일(진입 버튼 개수·속성, 도구줄 0) | Static+E2E | PASS | ReaderView diff는 T10 북마크 추가뿐(진입 버튼 로직 HEAD). grep `DEC-077|toolbar|reading-toolbar|open-original-reading` 코드·e2e 0 |
+| 2 Q-FR002-4 전수(제목 9·문단 26·그림 2), 그림 4쪽·복귀 | E2E R | PASS | test_original.py·test_open_read.py는 HEAD와 diff 0, e2e 25 passed |
+| 3 `<` `>` 4->5->3, 경계 disabled, pypdfium2 상관 | E2E R | PASS | test_t08a_paging.py 3 passed(상관 c[5]>c[4],c[6]) |
+| 4 쪽 이동 전후 로그·요청 증가 0 | E2E R | PASS | 같은 테스트(parse/cache_hit/segment_request/open 동일, POST·/segments 0) |
+| 5 문단·그림 진입 후 `>` `>` 복귀 뷰포트 | E2E R + vitest | PASS | e2e 및 Roundtrip.test.tsx 신규 항목 |
+| 6 ko/en 이름·언어 전환 시 쪽 유지 | E2E R + vitest | PASS | "Previous page"/"Next page", "Original page 5 of 11" |
+| 7 390px 넘침 0, 버튼 >=44px(어두운·English) | E2E R | PASS | 단언 통과 |
+| 8 기존 테스트·단언 약화 없음 | Unit | PASS | vitest 86 passed, pytest not real 31 passed, e2e 25 passed, vite build OK. test_open_read/test_original/roundtrip.ts/OriginalView.test.tsx/backend는 HEAD와 diff 0. Roundtrip.test.tsx는 끝에 테스트 1개 추가만 |
+| 9 DEC·정리·보호 대상 | Static | PASS | 아래 |
+
+실행: `init_check.py`(FAIL 0, 보호 대상 16 동일, DECISION 75개 형식 OK), `npm --prefix frontend test`, `npm --prefix frontend run build`, `pytest backend -m "not real"`, `pytest e2e -q`.
+미완 수정 정리: ReaderView(T10 bm 버튼만 잔존)·AppShell·roundtrip.ts·styles.css·i18n에 도구줄 흔적 없음, Toolbar.test·roundtrip.toolbar.test 삭제 확인, tsbuildinfo 없음(빌드 중 재생성분은 내가 삭제, .gitignore에 `*.tsbuildinfo` 추가됨).
+T09·T10 회귀: SegmentPanel·북마크 CSS·ReaderView bm 버튼 존재, test_segments·test_t10_bookmarks 포함 e2e 25 passed, vitest의 Segments·Bookmarks 통과.
+의사결정 기록: DEC-075(개정)·076 7필드 완비, Status 확인 대기, 목록 표·부록 B 일치, DEC-077은 번호 없음(DEC-075 Impact 이력 문구만), init_check DECISION 점검 전부 OK. 새 DEC 누락 없음.
+금지 사항: 백엔드·파서 설정·정답표 변경 0, 외부 LLM 0, 새 의존성 0. 서버 종료 후 포트 8000·5173 LISTEN 없음, `%TEMP%\flowreader-*`는 flowreader-mn45dhzr 하나(불변).
+참고: Generator 보고는 ".gitignore 안 바꿨다"인데 작업 트리에 `*.tsbuildinfo` 추가가 있다(Orchestrator 반영으로 추정, 무해). COMPOUND 확인함 줄 있음. NOT TESTED 없음. DEC-075·076은 PRD 작성자 확인 대기.
+
+### T11a · 라운드 1 · 전체: PARTIAL (FAIL 0, 완료 조건 전부 PASS. reduced-motion 정지 표시가 "움직임 없는 대기"로 읽히는지는 사람 검토 NOT TESTED)
+
+| 완료 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 표시·소멸(열기·다음 구간·구간 이동·재시도·북마크 2개·실패 후 0) | E2E R + vitest M | PASS | e2e 6개(test_t11a_preparing.py) 통과, 북마크 이동 `n_ind==2`·완료/실패 후 0·접힘/패널 재시도 시 목록 안 0 단언 |
+| 2 가짜 정보 없음 | Static+E2E+Unit | PASS | 컴포넌트에 role·aria-valuenow·% 없음, 막대 aria-hidden="true"; 변형 복사본(막대에 role=progressbar 추가)에서 Preparing.test.tsx 3개 실패로 단언이 실제로 실패함을 확인 |
+| 3 알림 중복 없음·언어 | E2E R | PASS | `role=status/aria-live` 문서 전체 1개, ko "1–5쪽 준비 중"/en "Pages 1–5 preparing", 북마크 이동 중 2표시여도 알림 1회 |
+| 4 움직임·reduced-motion | E2E R | PASS | animationName!=none·300ms 후 transform 변경; reduce에서 none·동일·글자 유지 |
+| 5 레이아웃(예약 슬롯, 밀림 0px) | E2E R | PASS | 라이트·다크 390px 가로 넘침 0, 막대 6px±1, 북마크 item·list·go y 정확히 동일, 버튼 겹침 0 |
+| 6 동작 불변(로그) | E2E R | PASS | 스냅샷 차이: 다음 구간 segment_request+1·parse+cache_hit=1·6–10쪽, 되읽기 cache_hit+1·parse+0, 북마크 이동 open 0·parse 11쪽만; backend 변경 0 |
+| 7 회귀 | Unit/E2E | PASS | vitest 96, pytest not-real 31, e2e 전체 31 passed(172s), 기존 테스트 파일 수정 0(git status), 새 패키지 0 |
+| 8 구현 보고 | 문서 | PASS | DEC-077~081 구현 확인·변경 파일·COMPOUND 확인함 줄 있음 |
+
+연결 ID: Q-NF-A11Y-1(글자·알림·두 테마·선택 언어) 판정 가능분 PASS(읽기 설정 조합 잘림은 T11). Q-UI-CACHE-1·Q-FR003 회귀: 로그 불변 PASS(원본 왕복 e2e test_t08a·test_original 포함 전체 통과). 360px 미수행.
+
+실행: `npm --prefix frontend test`(96/96), `npx tsc --noEmit -p frontend`(0), `npm --prefix frontend run build`(성공), `pytest backend -m "not real"`(31 passed), `scripts/init_check.py`(OK 50·WARN 2·FAIL 0), `pytest e2e -q`(31 passed, 8000·5173 LISTEN 없음 확인 후 실행). 변형: scratchpad 복사본에서 PreparingIndicator에 role="progressbar" 추가 → Preparing.test.tsx 3 failed. (변형 중 만든 junction 삭제 때 node_modules 내용이 유지되는지 확인: vitest 96 통과로 정상.)
+단언 약화 점검: test_t11a_preparing.py·Preparing.test.tsx는 신규 파일(git diff 대상 아님), 재작업 2의 변경은 북마크 이동 y "16px 이내"→"정확히 0px"로 강화, "패널 마지막 자식=표시"→"슬롯의 마지막 자식=표시"(의미 동일, 슬롯 구조 단언 추가). 기존 테스트 파일 수정 0.
+금지 사항: backend·보호 대상 16개 기준점 동일(init_check), package.json 변경 0, 외부 LLM 호출 0, 가짜 퍼센트 0, announce 로직 불변(AppShell은 bmWaiting 상태·prop 추가만, DEC-080 기록). 의사결정 기록: DEC-077~081 7필드·Status 확인 대기·목록 표·부록 B 일치, init_check DECISION 점검 전부 OK(80개, 승인 7은 기존). 새 `확인 대기`: DEC-077~081. 임시 폴더 `%TEMP%\flowreader-*` 3개(기준선 동일).
+참고: init_check WARN은 기준점에 없는 `samples/[CV] 04. Segmentation, Pose.pdf`(미추적, 이 작업 산출물 아님·사용자 파일로 추정)와 venv 공유.
+
+NOT TESTED: reduced-motion 정지 줄무늬가 "움직임 없는 대기"로 읽히는지(사람 검토 필요; 자동 판정은 animationName none·글자·gradient까지). 360px·실기기.
+
 ## 블로커·열린 항목
 
 - 현재 블로커 없음.
@@ -445,23 +488,3 @@ Orchestrator에게: FAIL 없음. NOT TESTED 항목(설정 조합·360px·실기�
 - 2026-12-09: T02 완료. 1–5쪽 37/37·2그림, 6–10쪽 33/33·1그림, 11쪽 3/3 정확 일치. Docling 채택.
 - 2026-12-09 14:50: T01 완료. `verify_sample.py` 통과(쪽수 11, 텍스트층, 문단·칸 위치, 그림 3).
 - 2026-12-09: 계획 문서 6종 작성. PRD 사본을 `docs/PRD.pdf`에 둠(원본 불변).
-
-### T08a · 라운드 1 · 전체: PASS
-| 조건 | 종류 | 판정 | 근거 |
-|---|---|---|---|
-| 1 읽기 화면 HEAD 동일(진입 버튼 개수·속성, 도구줄 0) | Static+E2E | PASS | ReaderView diff는 T10 북마크 추가뿐(진입 버튼 로직 HEAD). grep `DEC-077|toolbar|reading-toolbar|open-original-reading` 코드·e2e 0 |
-| 2 Q-FR002-4 전수(제목 9·문단 26·그림 2), 그림 4쪽·복귀 | E2E R | PASS | test_original.py·test_open_read.py는 HEAD와 diff 0, e2e 25 passed |
-| 3 `<` `>` 4->5->3, 경계 disabled, pypdfium2 상관 | E2E R | PASS | test_t08a_paging.py 3 passed(상관 c[5]>c[4],c[6]) |
-| 4 쪽 이동 전후 로그·요청 증가 0 | E2E R | PASS | 같은 테스트(parse/cache_hit/segment_request/open 동일, POST·/segments 0) |
-| 5 문단·그림 진입 후 `>` `>` 복귀 뷰포트 | E2E R + vitest | PASS | e2e 및 Roundtrip.test.tsx 신규 항목 |
-| 6 ko/en 이름·언어 전환 시 쪽 유지 | E2E R + vitest | PASS | "Previous page"/"Next page", "Original page 5 of 11" |
-| 7 390px 넘침 0, 버튼 >=44px(어두운·English) | E2E R | PASS | 단언 통과 |
-| 8 기존 테스트·단언 약화 없음 | Unit | PASS | vitest 86 passed, pytest not real 31 passed, e2e 25 passed, vite build OK. test_open_read/test_original/roundtrip.ts/OriginalView.test.tsx/backend는 HEAD와 diff 0. Roundtrip.test.tsx는 끝에 테스트 1개 추가만 |
-| 9 DEC·정리·보호 대상 | Static | PASS | 아래 |
-
-실행: `init_check.py`(FAIL 0, 보호 대상 16 동일, DECISION 75개 형식 OK), `npm --prefix frontend test`, `npm --prefix frontend run build`, `pytest backend -m "not real"`, `pytest e2e -q`.
-미완 수정 정리: ReaderView(T10 bm 버튼만 잔존)·AppShell·roundtrip.ts·styles.css·i18n에 도구줄 흔적 없음, Toolbar.test·roundtrip.toolbar.test 삭제 확인, tsbuildinfo 없음(빌드 중 재생성분은 내가 삭제, .gitignore에 `*.tsbuildinfo` 추가됨).
-T09·T10 회귀: SegmentPanel·북마크 CSS·ReaderView bm 버튼 존재, test_segments·test_t10_bookmarks 포함 e2e 25 passed, vitest의 Segments·Bookmarks 통과.
-의사결정 기록: DEC-075(개정)·076 7필드 완비, Status 확인 대기, 목록 표·부록 B 일치, DEC-077은 번호 없음(DEC-075 Impact 이력 문구만), init_check DECISION 점검 전부 OK. 새 DEC 누락 없음.
-금지 사항: 백엔드·파서 설정·정답표 변경 0, 외부 LLM 0, 새 의존성 0. 서버 종료 후 포트 8000·5173 LISTEN 없음, `%TEMP%\flowreader-*`는 flowreader-mn45dhzr 하나(불변).
-참고: Generator 보고는 ".gitignore 안 바꿨다"인데 작업 트리에 `*.tsbuildinfo` 추가가 있다(Orchestrator 반영으로 추정, 무해). COMPOUND 확인함 줄 있음. NOT TESTED 없음. DEC-075·076은 PRD 작성자 확인 대기.

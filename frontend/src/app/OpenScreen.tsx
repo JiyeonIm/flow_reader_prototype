@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { errorKey } from "../api/client";
 import { useT } from "../i18n";
 import { rangeLabel } from "../reader/labels";
+import { PreparingIndicator } from "../reader/PreparingIndicator";
 import type { Session } from "../reader/session";
 
 interface Props {
@@ -43,8 +44,8 @@ export function OpenScreen({ session, onPick }: Props) {
           <span data-testid="doc-name">{session.document.fileName}</span> · <span data-testid="total-pages">{t("open.total", { n: String(total) })}</span>
         </p>
       )}
-      {session.phase === "uploading" && <p data-testid="open-status">{t("open.uploading")}</p>}
-      {session.phase === "preparing" && <p data-testid="open-status">{t("segment.preparing", { range: rangeLabel(t, 1, end) })}</p>}
+      {session.phase === "uploading" && <PreparingIndicator testId="open-status" text={t("open.uploading")} />}
+      {session.phase === "preparing" && <PreparingIndicator testId="open-status" text={t("segment.preparing", { range: rangeLabel(t, 1, end) })} />}
       {failed && session.errorCode && (
         <p data-testid="open-error" data-code={session.errorCode}>
           {t(errorKey(session.errorCode))}

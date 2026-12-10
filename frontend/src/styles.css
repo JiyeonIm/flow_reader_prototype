@@ -43,3 +43,11 @@ button:disabled { opacity: 0.6; }
 .bookmark-panel li { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .bookmark-panel .bm-go { flex: 1 1 12em; min-width: 0; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .bookmark-panel button { max-width: 100%; }
+.panel-end-slot { min-height: 48px; display: flow-root; }
+.preparing p { margin: 4px 0; }
+.preparing-bar { height: 6px; margin: 4px 0; border-radius: 3px; background: var(--border); overflow: hidden; width: 100%; }
+.preparing-bar-chunk { height: 100%; width: 40%; border-radius: 3px; background: var(--accent); animation: preparing-slide 1.4s linear infinite; }
+@keyframes preparing-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .preparing-bar-chunk { animation: none; transform: none; width: 100%; background: repeating-linear-gradient(135deg, var(--accent) 0 6px, transparent 6px 12px); }
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useT } from "../i18n";
 import { rangeLabel } from "./labels";
+import { PreparingIndicator } from "./PreparingIndicator";
 import { nextRange, pendingSlots, readyRanges, slots, type Range, type Session } from "./session";
 
 interface Props {
@@ -31,7 +32,6 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
       </p>
       <p data-testid="reading-position">{t("segment.position", { page: String(readPage) })}</p>
       {pending.length > 0 && <p data-testid="segment-pending">{t("segment.pending", { ranges: pending.map(label).join(", ") })}</p>}
-      {more && more.state === "loading" && <p data-testid="segment-more-status">{t("segment.preparing", { range: label(more) })}</p>}
       {more && more.state === "failed" && (
         <div data-testid="segment-more-error" data-code={more.errorCode ?? undefined}>
           <p>{t("segment.failedMore", { range: label(more) })}</p>
@@ -61,6 +61,10 @@ export function SegmentPanel({ session, readPage, onRequest }: Props) {
         <button type="button" data-testid="segment-go" disabled={loading} onClick={() => onRequest(picked.start, picked.end, true)}>
           {t("segment.move.go")}
         </button>
+      </div>
+      {/* 패널 끝 슬롯은 표시 유무와 무관하게 자리를 예약한다(DEC-081). 비어 있으면 숨김 처리. */}
+      <div className="panel-end-slot" data-testid="segment-end-slot" aria-hidden={more && more.state === "loading" ? undefined : "true"}>
+        {more && more.state === "loading" && <PreparingIndicator testId="segment-more-status" text={t("segment.preparing", { range: label(more) })} />}
       </div>
     </section>
   );
