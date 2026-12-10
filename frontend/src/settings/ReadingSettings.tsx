@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { captureAnchor, restoreAnchor, type Anchor } from "./anchor";
 import { LINE_HEIGHTS, stepSize } from "./readingStyle";
@@ -6,12 +6,13 @@ import { useSettings } from "./SettingsContext";
 import { DEFAULTS, type FontFamily, type Settings } from "./settings";
 
 /** 읽기 설정 3종(글꼴·글자 크기·줄 간격). 화면 아래 고정 버튼으로 열린다(DEC-082, 083). */
-export function ReadingSettings() {
+export function ReadingSettings({ onOpenChange }: { onOpenChange?: (open: boolean) => void } = {}) {
   const t = useT();
   const { settings, setSetting } = useSettings();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const anchor = useRef<Anchor | null>(null);
+  useEffect(() => onOpenChange?.(open), [open, onOpenChange]); // 선택 북마크 막대가 패널과 같은 자리를 쓰므로 알린다(DEC-101)
 
   // 새 값이 DOM에 적용된 직후(같은 커밋) 같은 블록 위치로 보정한다(DEC-084)
   useLayoutEffect(() => {

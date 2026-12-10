@@ -5,8 +5,11 @@ R = 실제 샘플 + 실제 서버(Docling) + 실제 브라우저. 서버는 세�
 "설정과 무관하게 같은 blockId" 부분만 확인한다(실제 적용 조합은 T11·T12).
 """
 import json
+import sys
 import re
 from pathlib import Path
+
+from conftest import bar_toggle, select_paragraph
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,8 +67,8 @@ def block_text(page, block_id):
     )
 
 
-def toggle_for(page, block_id):
-    return page.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{block_id}"]')
+def mark_for(page, block_id):
+    return page.locator(f'[data-testid="bookmark-mark"][data-for-block="{block_id}"]')
 
 
 def open_list(page):
@@ -98,11 +101,14 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     base = log_events(page, doc_id)
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (0)"
 
-    # 추가: 목록에 1건, 버튼은 글자로 "북마크 해제", 알림, 같은 문단에 추가 버튼은 더 없음(중복 추가 불가)
-    toggle_for(page, bid).scroll_into_view_if_needed()
-    toggle_for(page, bid).click()
-    assert toggle_for(page, bid).inner_text() == "북마크 해제"
-    assert toggle_for(page, bid).get_attribute("aria-pressed") == "true"
+    # 추가(T16: 문단 선택 -> 막대 버튼): 목록에 1건, 같은 문단을 다시 선택하면 막대 버튼은 글자로 "북마크 해제", 알림, 추가 버튼은 없음(중복 추가 불가)
+    assert page.locator('[data-testid="bookmark-toggle-block"]').count() == 0
+    bar_toggle(page, bid)
+    select_paragraph(page, bid)
+    assert page.get_by_test_id("bookmark-selection-action").inner_text() == "북마크 해제"
+    assert page.get_by_test_id("bookmark-selection-action").get_attribute("aria-pressed") == "true"
+    assert mark_for(page, bid).count() == 1 and "북마크됨" in mark_for(page, bid).get_attribute("aria-label")
+    page.evaluate("getSelection().removeAllRanges()")
     assert live(page) == "4쪽 북마크를 추가했습니다."
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
     open_list(page)
@@ -124,12 +130,12 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     assert live(page) == "4쪽 북마크로 이동했습니다."
 
     # 해제 → 사라짐, 다시 추가
-    toggle_for(page, bid).click()
+    bar_toggle(page, bid)
     open_list(page)
     assert items(page) == 0
     assert page.get_by_test_id("bookmark-empty").inner_text() == "저장한 북마크가 없습니다."
     assert live(page) == "4쪽 북마크를 해제했습니다."
-    toggle_for(page, bid).click()
+    bar_toggle(page, bid)
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
 
     # Q-FR004-3: 저장·해제·목록·선택(준비된 구간) 동안 서버 로그가 하나도 늘지 않았다(parse 0 포함)
@@ -171,7 +177,10 @@ def test_q_fr004_1_2_3_real_page4_bookmark_add_list_remove_reopen_other_pdf_no_p
     snap = len(log_events(page, doc_id))
     page.get_by_role("button", name="English").dispatch_event("click")
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "Bookmark list (1)"
-    assert toggle_for(page, bid).inner_text() == "Remove bookmark"
+    select_paragraph(page, bid)
+    assert page.get_by_test_id("bookmark-selection-action").inner_text() == "Remove bookmark"
+    assert "Bookmarked" in mark_for(page, bid).get_attribute("aria-label")
+    page.evaluate("getSelection().removeAllRanges()")
     assert ns(block_text(page, bid)) == ns(TARGET["text"])
     assert len(log_events(page, doc_id)) == snap
     assert_no_overflow(page)
@@ -186,8 +195,7 @@ def test_q_fr004_3_real_unprepared_segment_bookmark_requests_only_that_segment(p
     page.wait_for_function("document.querySelector('[data-testid=segment-status]')?.textContent === '1–10쪽 준비 완료'", timeout=SLOW_MS)
     bid = block_id_for(page, p8["text"])
     assert bid and ":p8:" in bid
-    toggle_for(page, bid).scroll_into_view_if_needed()
-    toggle_for(page, bid).click()
+    bar_toggle(page, bid)
     assert page.get_by_test_id("bookmark-toggle").inner_text() == "북마크 목록 (1)"
 
     # 새 세션: 1–5쪽만 준비된 상태에서 8쪽 북마크 선택 → [6–10]만 요청, 11쪽·1–5 재요청 없음

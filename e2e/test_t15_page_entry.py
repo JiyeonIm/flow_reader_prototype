@@ -8,6 +8,7 @@ import json
 
 import pytest
 from playwright.sync_api import sync_playwright
+from conftest import bar_toggle, select_paragraph
 
 from test_t14_design import (  # 헬퍼만 가져온다(테스트 함수는 가져오지 않는다)
     BODY_MIN, KEY, ROOT, URL, counts, find_target, header_bottom, new_page, open_sample, pick, scroll_block_to, settle, tid, top_of,
@@ -139,31 +140,47 @@ def test_q_ui_pageentry_1_real_return_to_reading_block_after_paging_and_top_of_d
 
 @pytest.mark.parametrize("width", [390, 360])
 def test_q_ui_bmcompact_1_real_toggle_geometry_state_text_and_roundtrip_logs(browser, width):
+    # T16(DEC-097, 사용자 결정)으로 문단 토글은 "문단 선택 -> 막대 버튼 + 아이콘 표식"이 되었다. 같은 의미(터치 44px, 겹침 0, 문단 폭 불변, 상태 글자, 언어 전환)를 옮겨 판정한다.
     pg, doc = start(browser, width)
     base = counts(pg, doc)
     bid = find_target(pg)
-    sel = f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]'
     para = f'{BODY_P}[data-block-id="{bid}"]'
-    tog = pg.locator(sel)
-    tog.scroll_into_view_if_needed()
+    mark = f'[data-testid="bookmark-mark"][data-for-block="{bid}"]'
+    act = pg.get_by_test_id("bookmark-selection-action")
+    assert pg.locator('[data-testid="bookmark-toggle-block"]').count() == 0
+    select_paragraph(pg, bid)
     w0 = pg.evaluate("(s) => document.querySelector(s).getBoundingClientRect().width", para)
+    assert act.get_attribute("aria-pressed") == "false" and act.inner_text() == "북마크 추가"
+    bar = pg.get_by_test_id("bookmark-selection-bar").bounding_box()
+    ab = act.bounding_box()
+    assert bar["height"] >= 56 and ab["height"] >= 44 and ab["width"] >= 44, (bar, ab)
+    act.click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
     geo = """([s, p]) => { const t = document.querySelector(s), r = document.querySelector('.reader').getBoundingClientRect(), b = t.getBoundingClientRect();
-        const n = t.nextElementSibling ? t.nextElementSibling.getBoundingClientRect() : null, pr = document.querySelector(p).getBoundingClientRect();
-        return { h: b.height, w: b.width, rightGap: r.right - b.right, nextInter: n ? Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top) : -1, paraInter: Math.min(b.bottom, pr.bottom) - Math.max(b.top, pr.top), pw: pr.width,
-                 filled: t.querySelector('svg').dataset.filled, decor: t.querySelector('svg').getAttribute('aria-hidden') }; }"""
-    g = pg.evaluate(geo, [sel, para])
+        const pe = document.querySelector(p), pr = pe.getBoundingClientRect(), n = pe.nextElementSibling ? pe.nextElementSibling.getBoundingClientRect() : null;
+        const rg = document.createRange(); rg.selectNodeContents(pe);
+        let textInter = 0;
+        for (const q of rg.getClientRects()) { const w = Math.min(b.right, q.right) - Math.max(b.left, q.left), h = Math.min(b.bottom, q.bottom) - Math.max(b.top, q.top); if (w > 1 && h > 1) textInter++; }
+        return { h: b.height, w: b.width, rightGap: r.right - b.right, nextInter: n ? Math.min(b.bottom, n.bottom) - Math.max(b.top, n.top) : -1, textInter, pw: pr.width,
+                 filled: t.querySelector('svg').dataset.filled, decor: t.querySelector('svg').getAttribute('aria-hidden'), visibleText: t.textContent }; }"""
+    g = pg.evaluate(geo, [mark, para])
     assert g["h"] >= 44 and g["w"] >= 44 and g["rightGap"] <= 2 and g["rightGap"] >= -0.5, g
-    assert g["nextInter"] <= 0 and g["paraInter"] <= 0, g  # 바로 다음 블록·문단과 교차 0
-    assert g["decor"] == "true" and g["filled"] == "false"
-    assert tog.get_attribute("aria-pressed") == "false" and tog.inner_text() == "북마크 추가"
-    tog.click()
-    assert tog.get_attribute("aria-pressed") == "true" and tog.inner_text() == "북마크 해제"
-    g2 = pg.evaluate(geo, [sel, para])
-    assert g2["filled"] == "true" and g2["pw"] == w0 == g["pw"] and g2["h"] >= 44 and g2["w"] >= 44 and g2["nextInter"] <= 0
+    assert g["nextInter"] <= 0 and g["textInter"] == 0, g  # 바로 다음 블록·문단 글자와 교차 0
+    assert g["decor"] == "true" and g["filled"] == "true" and g["visibleText"] == "" and g["pw"] == w0
+    assert "북마크됨" in pg.locator(mark).get_attribute("aria-label")
+    select_paragraph(pg, bid)
+    assert act.get_attribute("aria-pressed") == "true" and act.inner_text() == "북마크 해제"
+    pg.evaluate("getSelection().removeAllRanges()")
     pick(pg, "lang-group", "en")
-    assert tog.inner_text() == "Remove bookmark"
-    tog.click()
-    assert tog.get_attribute("aria-pressed") == "false" and tog.inner_text() == "Add bookmark"
+    assert "Bookmarked" in pg.locator(mark).get_attribute("aria-label")
+    select_paragraph(pg, bid)
+    assert act.inner_text() == "Remove bookmark"
+    act.click()
+    pg.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")
+    assert pg.locator(mark).count() == 0
+    select_paragraph(pg, bid)
+    assert act.get_attribute("aria-pressed") == "false" and act.inner_text() == "Add bookmark"
+    pg.evaluate("getSelection().removeAllRanges()")
     de = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
     assert de[0] <= de[1]
     assert pg.evaluate("(() => { const b = document.querySelector('[data-testid=reader-body]'); return b.scrollWidth - b.clientWidth; })()") == 0
@@ -208,8 +225,7 @@ def test_q_ui_design_1_real_t15_screenshots(browser, theme, lang, width):
     pg.evaluate("(s) => document.querySelector(s + ' + .orig-btn').scrollIntoView({ block: 'end' })", fig)
     sh("reader-fig")
     bid = find_target(pg)
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').scroll_into_view_if_needed()
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').click()
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
     scroll_block_to(pg, f'[data-block-id="{bid}"]', 130)
     sh("bookmark-on")
     pg.evaluate("window.scrollTo(0, 0)")

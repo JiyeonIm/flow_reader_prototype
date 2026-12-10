@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
+from conftest import bar_toggle
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -520,7 +521,7 @@ def test_q_nf_compat_1_q_fr002_2_q_ui005_2_real_360px_all_40_combos_next_to_10_p
     pg.get_by_test_id("reading-settings-toggle").click()
     # 원본 보기(캔버스)와 북마크 목록도 넘침 없음
     bid = find_target(pg)
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').click()
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
     pg.get_by_test_id("bookmark-toggle").click()
     pg.get_by_test_id("bookmark-list").wait_for()
     assert overflow(pg)["doc"] <= 360
@@ -588,11 +589,9 @@ def test_q_fr004_real_bookmark_survives_setting_changes_and_reload_same_paragrap
     fresh(pg)
     doc, _ = open_sample(pg)
     bid = find_target(pg)
-    tg = pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]')
-    tg.scroll_into_view_if_needed()
-    tg.click()
-    tg.click()  # 해제
-    tg.click()  # 다시 추가: 목록 1건
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼(추가)
+    bar_toggle(pg, bid)  # 해제
+    bar_toggle(pg, bid)  # 다시 추가: 목록 1건
     pg.get_by_test_id("bookmark-toggle").click()
     pg.get_by_test_id("bookmark-list").wait_for()
     assert pg.get_by_test_id("bookmark-item").count() == 1

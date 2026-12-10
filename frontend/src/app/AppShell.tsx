@@ -3,6 +3,8 @@ import type { Api } from "../api/client";
 import { errorKey } from "../api/client";
 import type { Block } from "../api/types";
 import { BookmarkList } from "../bookmarks/BookmarkList";
+import { SelectionBar } from "../bookmarks/SelectionBar";
+import { useSelectionTarget } from "../bookmarks/useSelectionTarget";
 import type { Bookmark } from "../bookmarks/bookmarks";
 import { useBookmarks } from "../bookmarks/useBookmarks";
 import { useT, type DictKey } from "../i18n";
@@ -38,6 +40,8 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
   const [moved, setMoved] = useState<{ page: number } | null>(null); // 북마크 이동이 끝남(알림용)
   const [jump, setJump] = useState<{ blockId: string; page: number } | null>(null); // 북마크 이동 뒤 스크롤할 블록
   const [bmWaiting, setBmWaiting] = useState(false); // 북마크 선택으로 미준비 구간을 요청 중(목록 안 대기 표시, DEC-080)
+  const [panelOpen, setPanelOpen] = useState(false); // 읽기 설정 패널이 열리면 선택 막대를 숨긴다(DEC-098)
+  const { target: selTarget, clear: clearSelection } = useSelectionTarget(screen === "reader");
   const [trip, setTrip] = useState<Trip | null>(null); // 원본으로 나가기 전 읽던 블록·원본 쪽
 
   const go = (s: Screen) => {
@@ -137,7 +141,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
     setBmNote({ kind, page });
     setSource("bookmark");
   };
-  const onToggleBookmark = (b: Block) => {
+  const onToggleBookmark = (b: Pick<Block, "blockId" | "page" | "text">) => {
     if (bookmarks.items.some((x) => x.blockId === b.blockId)) {
       bookmarks.remove(b.blockId);
       note("removed", b.page);
@@ -247,7 +251,7 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
                     note("removed", b.page);
                   }}
                 />
-                <ReadingSettings />
+                <ReadingSettings onOpenChange={setPanelOpen} />
               </>
             ) : (
               <p data-testid="reader-empty">{t("reader.empty")}</p>
@@ -258,6 +262,18 @@ export function AppShell({ api, pdf = pdfjsEngine }: { api?: Api; pdf?: PdfEngin
           <OriginalView file={session.document ? session.file : null} page={trip?.page ?? 1} total={session.document?.totalPages ?? 0} engine={pdf} onBack={() => go("reader")} />
         )}
       </main>
+      {screen === "reader" && (
+        <SelectionBar
+          target={selTarget}
+          marked={!!selTarget?.blockId && bookmarks.items.some((x) => x.blockId === selTarget.blockId)}
+          hidden={panelOpen}
+          onToggle={() => {
+            if (!selTarget?.blockId) return;
+            onToggleBookmark({ blockId: selTarget.blockId, page: selTarget.page, text: selTarget.text }); // selectionchange 시점에 저장한 대상(다시 읽지 않음)
+            clearSelection();
+          }}
+        />
+      )}
       {/* 상태 문구는 색이 아니라 글자로, 선택 언어로 보조기기에 알린다 */}
       <div role="status" aria-live="polite" aria-label={t("status.aria")} data-testid="live-region" className="live">
         {announce}

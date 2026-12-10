@@ -8,7 +8,7 @@
 
 ## 현재 작업 (WIP)
 
-없음. T15 원본 진입 쪽 단위 정리·북마크 토글 정리 done(2026-12-10 15:18, 사용자 폰 확인). T16 지시서 작성 중(Planner). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
+없음. T16 대기 표시 reduced-motion 개선·선택 북마크 done(2026-12-10 16:19, 자동 검증 PASS, 폰 확인은 T17 뒤로 이월). T15 done(15:18, 사용자 폰 확인). T13 기능 동결·시연 인계 done, T00~T14 done. T14 화면 시안 스타일 적용 done(사용자가 스크린샷으로 모양·읽기 편의·색·머리글 고정을 확인, 2026-12-10). T00~T10 완료(T04a 포함, 임시안 DEC-029 ③·DEC-030 ①). 아래 인수인계 절의 T09 관련 서술은 이전 시점 메모 — 아래 \"다음 세션 인수인계\" 참고.
 
 ## 다음 세션 인수인계 (2026-12-09 T08 종료 시점)
 
@@ -47,7 +47,7 @@
 | T13 | 기능 동결·인계 | done | Q-NF-OPS-1 | Evaluator 라운드 1 FAIL 0. NOT TESTED 2건 해소: 사용자가 직접 연 터미널에서 DEMO.md 시연 완료(막힘 없음, 2026-12-10), Orchestrator가 정상 종료 시 세션 폴더 삭제 직접 확인(CTRL_BREAK, 폴더 제거). 동결 14:10 KST. 신규 DEC-090 |
 | T15 | 원본 진입 쪽 단위 정리 + 북마크 토글 정리 (동결 이후 변경) | done | Q-UI-PAGEENTRY-1, Q-UI-BMCOMPACT-1 (+Q-FR001-2, Q-FR002-4, Q-FR004-1~3, Q-UI-CACHE-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 후). 지시서 `docs/tasks/T15.md`, DEC-091~095. 동결 14:10 이후 변경이므로 완료 때 T13 동결 기록 절에 변경 사유 추가 |
 
-| T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | todo | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
+| T16 | 대기 표시 동작 줄이기 보정 + 선택 북마크 (T15 done 뒤 실행) | done | Q-UI-A11Y-MOTION-1, Q-UI-SELBM-1 (+Q-FR003-1~4, Q-FR004-1~3, Q-UI-CACHE-1, Q-NF-A11Y-1 회귀) | 사용자 지시(2026-12-10 실기기 테스트 중). 지시서 `docs/tasks/T16.md`, DEC-096~100. 선택 기반 북마크의 접근성·PRD 인수 영향은 사용자 확인 필요(DEC-097) |
 
 ## Must 요구사항 상태
 
@@ -158,6 +158,8 @@ T13 문서(`docs/DEMO.md`, 이 절, `docs/tasks/T13.md`)는 커밋 전이다.
 
 
 **동결 이후 변경 (T15, 2026-12-10, 사용자 지시, DEC-091~095)**: 실기기 테스트 후 사용자가 문단·제목마다 붙는 "원본 N쪽 보기"가 읽기 흐름을 끊는다고 지시했다. 문단·제목·짝 없는 캡션 버튼을 없애고 각 쪽 머리줄 오른쪽에 쪽 버튼 1개(`data-entry-kind="page"`)로 줄였고, 문단 북마크 토글은 내용 폭 오른쪽 정렬 + 장식 리본 아이콘으로 줄였다(testid·aria·글자 불변). 복귀 앵커는 그림 > 쪽 버튼은 읽던 블록(없으면 쪽 구분) > 쪽 안내는 쪽 구분(DEC-093). 변경 파일: `frontend/src/reader/ReaderView.tsx`, `frontend/src/original/roundtrip.ts`, `frontend/src/styles.css`, `frontend/src/ui/icons.tsx`, 테스트(`e2e/test_original.py`·`test_t08a_paging.py`·`test_t11_reading_settings.py`·`test_t12_integration.py`·`test_t14_design.py`, `frontend/src/app/Roundtrip.test.tsx`·`original/roundtrip.test.ts`, 신규 `e2e/test_t15_page_entry.py`·`frontend/src/reader/ReaderView.test.tsx`), `docs/DEMO.md`. backend·PRD·보호 대상 불변. 새 동결 시각: 2026-12-10 15:18 KST(Evaluator 라운드 1 자동 검증 전부 PASS, 사용자가 폰 실기기에서 문단 간격·쪽 단위 버튼이 좋다고 확인하고 T15 done 처리). 이후 T16(대기 표시 reduced-motion 개선·선택 북마크)이 사용자 지시로 추가되어 동결 기준이 다시 바뀔 예정. 증거: `docs/evidence/T15/`.
+
+**동결 이후 변경 (T16, 2026-12-10, 사용자 지시, DEC-096~102)**: (1) 폰 "동작 줄이기"에서 대기 막대가 정지 줄무늬로 멈춰 보여 "진행 중"인지 알 수 없다는 사용자 지적으로, reduce일 때 막대를 이동 없이 불투명도만 2초 주기로 오가게 했다(`styles.css`). (2) 사용자 결정으로 문단마다 붙는 북마크 버튼을 없애고 본문 글자를 선택하면 하단 막대에 "북마크 추가/해제"가 뜨게 했으며(시작 문단 1건, 제목·캡션 선택은 안내만), 북마크된 문단 앞에는 채운 리본 아이콘 표식(보이는 글자 없음, 접근성 이름 "북마크됨: …", 탭하면 해제)을 둔다. 사용자 결정으로 선택 없이 북마크를 추가하는 경로는 만들지 않았다(접근성 위험은 DEC-097 Impact, PRD 작성자 확인 요청). (3) 쪽 머리 "원본 N쪽 보기" 버튼에 위쪽 선과의 간격 1px(실측)과 옅은 accent 틴트(DEC-102). 변경 파일: `frontend/src/styles.css`, `reader/ReaderView.tsx`, `app/AppShell.tsx`, `settings/ReadingSettings.tsx`(선택적 콜백 1개), `i18n/ko.ts`·`en.ts`(키 3개), 신규 `bookmarks/useSelectionTarget.ts`·`SelectionBar.tsx`, 테스트(`e2e/conftest.py` 선택 헬퍼, `test_t10`·`t11a`·`t12`·`t14`·`t15`, 신규 `e2e/test_t16_selection_bookmark.py`, vitest `Bookmarks.test.tsx`·`ReaderView.test.tsx`·신규 `SelectionBar.test.tsx`), `docs/DEMO.md`. backend·PRD·보호 대상 불변. 새 동결 시각: 2026-12-10 16:19 KST(Evaluator 라운드 1 자동 검증 전부 PASS, FAIL 0). 폰 실기기 확인(깜박임, 선택 막대와 기본 선택 메뉴 겹침, 표식 눈에 띔)은 사용자 지시로 T17 서버 기동 뒤로 미룸 — 그 결과에 따라 동결 기준이 다시 바뀔 수 있다. 증거: `docs/evidence/T16/`.
 
 ## 평가 기록 (Evaluator)
 
@@ -672,6 +674,42 @@ PROGRESS T13 절 대조(경미한 불일치, FAIL 아님): DEC 현황 "DEC-001~0
 %TEMP%lowreader-* 전후 차이(이름만): 전 6개(5wsb5scf, 6w9i_2__, eahddvvt, mn45dhzr, r3j2vcpk, weuso5yw), 후 8개. 새로 생긴 e5bsmpd3, hxa2kd9c는 이 평가가 서버를 강제 종료(taskkill)해서 남은 것이다. 숨김 창이라 Ctrl+C가 불가했다. 삭제하지 않았다. 따라서 이번 평가에서는 정상 종료 정리 동작을 직접 확인하지 못했다(Generator 기록 및 T12 증거만 있음, NOT TESTED).
 
 Orchestrator에게: 완료 조건의 문서 절차 재현은 PASS. NOT TESTED 2건(사람 창 수동 시연, 정상 종료 시 세션 폴더 삭제)을 사용자에게 알리고, DEC 현황 숫자 정정을 권한다. 그 외 `done` 처리 가능.
+
+### T16 · 라운드 1 · 전체: PARTIAL (자동·실행 검증 PASS, 완료 조건 11 사람 검토 항목 NOT TESTED)
+
+**재실행 기록**: 사용자가 15:57에 8000·5173 서버를 직접 켠 채 첫 e2e가 시작되어 그 결과는 폐기했다(강제 종료, `%TEMP%\flowreader-iay9m1qp` 잔여 생성, 이후 사라짐). 포트가 비는 것을 확인한 뒤 전체 e2e를 처음부터 1회 재실행했다("사용자 서버와의 충돌로 1회 재실행"). 최종 `%TEMP%\flowreader-*` 이름은 전후 `flowreader-lxslcals`로 동일(삭제 안 함).
+
+| 조건 | 종류 | 판정 | 근거 |
+|---|---|---|---|
+| 1 [A] reduce 4조합 | E2E(R) | PASS | e2e `test_q_nf_a11y_1_real_reduced_motion_...` 4조합 통과 + 독립 스크립트(`docs/evidence/T16/eval_check.py` → `eval_out.json`) 4조합: animation `preparing-pulse` 2s infinite, transform 불변, opacity 범위 0.597~0.603, 줄무늬 none, 조각폭=트랙폭, aria-hidden true, 알림 영역 1, progressbar 0, 퍼센트 없음, 넘침 0. reduce 아닐 때 이동 테스트(`..._moves_text_light_ko`) 불변 통과 |
+| 2 [B] 선택·추가·해제 | E2E(R) | PASS | e2e 통과 + 독립: 4쪽 문단 선택 → 요약 "4쪽 · …", 버튼 "북마크 추가"(aria-pressed false) → 목록 (1), 알림 "4쪽 북마크를 추가했습니다.", 선택 해제(rangeCount 0), 막대 숨김; 재선택 시 "북마크 해제"(pressed true); 여러 문단 선택 → data-for-block=시작 문단 p4:b1, 북마크 1건; 제목 선택 → 안내 글자만·추가 버튼 0·북마크 불변; 선택 접으면 막대 0; `bookmark-toggle-block` 0. 캡션 선택은 독립 스크립트에서 해당 요소가 1–5쪽에 없어 미실행, e2e(`select_range` 캡션 포함 테스트)로만 판정 |
+| 3 표식 | E2E(R) | PASS | 표식 수=북마크 수, 보이는 글자 "", aria-label "북마크됨: … (누르면 해제)", 표식 클릭 → "4쪽 북마크를 해제했습니다."·목록 (0)(독립 확인). Tab·Enter·포커스 표시는 e2e. `bookmark-add-current`는 사용자 결정으로 제외(없음을 e2e가 단언) |
+| 4 회귀·로그 | E2E(R) | PASS | 독립: 선택·추가·해제·표식·설정 열기·북마크 이동 전후 로그 open 5/segment_request 5/parse 1/cache_hit 4 동일, `/api` POST 0. 북마크 이동 후 문단 상단 100px ≥ 머리글 하단 92px. 새로고침·다른 PDF·설정 3종 변경·원본 왕복은 e2e(test_t10·t12) 통과 |
+| 5 레이아웃·가림 | E2E(R) | PASS | e2e 390·360 넘침 0, 40조합×2(표식+막대 열림), 막대 높이 ≥ 56·버튼 ≥ 44, 설정 패널 열림 시 막대 숨김, 뒤집기 두 위치. 독립: 막대 vs 고정 머리글 교차 0, vs 설정 버튼 0, 막대 pointerdown 후 선택 유지 true. (독립 스크립트의 패널 testid 오기로 패널 확인은 e2e로만) |
+| 6 기존 회귀 | Unit/E2E | PASS | `pytest e2e` 98 passed(522초, 재실행분), vitest 117 passed, `pytest backend -m "not real"` 31 passed, build 성공, init_check FAIL 0(OK 50) |
+| 7 대비·머리글 | E2E(R) | PASS | contrast.json 88항목 pass, 비율 재계산 표본 불일치 0. 쪽 머리 버튼(독립 computed style 표본 재계산): 라이트 글자/틴트 9.39, 테두리/면 9.49; 다크 글자/틴트 6.44, 테두리/면 8.14 (기준 4.5/3) |
+| 8 스크린샷 | E2E | PASS | `docs/evidence/T16/` 8조합 생성 확인(README 포함). 눈으로 본 판정은 사람 검토 |
+| 9 동결 기록 | Static | PASS | PROGRESS T13 절 T16 단락·DEMO 북마크 안내 갱신 확인(새 동결 시각은 "평가·사용자 확인 뒤 기록"으로 비어 있음, Orchestrator가 done 때 기록) |
+| 10 불변 | Static | PASS | backend·samples·PRD·package.json diff 0, 보호 대상 해시 16개 일치, 외부 URL·LLM 호출 없음, 새 i18n 키 3개 ko·en 모두(vitest 짝 통과) |
+| 쪽 머리 1px 간격 | E2E(R) | PASS | 독립 측정: 라이트·다크×ko·en 모두 모든 쪽에서 `section.page` border-top(1px) 아래 가장자리 → 버튼 상단 = 정확히 1px, 높이 44px |
+| 11 사람 검토 | - | NOT TESTED | (a) 폰 reduce 깜박임 (b) 실제 터치 선택·네이티브 선택 도구 겹침·막대 탭 시 선택 유지(touchend 직접 실행 경로 DEC-101 포함, Playwright는 Range 스크립트 선택으로 대체 = 한계) (c) 표식 눈에 띔 (d) TalkBack·VoiceOver·키보드 (e) DEC-097 수용 여부. 스크린샷 `docs/evidence/T16/` |
+
+**기존 테스트 이동 대조(git diff vs HEAD, 단언 하나씩)**: 약화·삭제·skip·xfail 없음.
+- t11a reduce: `n_ind==1`·글자·`live==text`·`live_regions==1`·폭=트랙·`barBg!=pageBg`·가시·높이 6·no_overflow·screen-reader 후 0은 그대로. `name=="none"`→이동용 아님+지속≥2s+infinite, `linear-gradient`→`img=="none"`+`bg!=barBg`, `(tf,name)` 동일→tf 5샘플 동일+opacity 범위≥0.4로 지시서 허용 범위 내 변경(강화). 4조합으로 확대.
+- t10·t12·t14·t11a:241: `toggle_for`/클릭 → `bar_toggle`/`select_paragraph` 로 이동, 해제·재추가·영어·로그·새로고침·다른 PDF 단언 불변, 신규 단언 추가.
+- t14: `.bm-btn` 대비 2항목 → `.bm-mark` 2항목(항목 수 유지, text 4.5 엄격 + icon 3). `LAYOUT_JS` 예외는 `.bm-mark`와 바로 뒤 형제 문단 쌍에만 적용, 상자 교차 대신 문단 글줄(Range.getClientRects)과 교차 0을 검사. 판단: float 구조상 박스는 겹칠 수밖에 없고 사용자 관점 위험(글자 가림)을 오히려 직접 검사하므로 의미 약화 아님(단, 문단 상자 단위 겹침 0이던 T15 보장은 "글줄 단위 0"으로 완화 — 지시서 허용 범위, 아래 DEC 노트 참조). 다른 쌍 검사 불변.
+- t15 bmcompact: `paraInter<=0` → `textInter==0`: 같은 사유로 완화이며 허용 범위. 그대로 유지되는 단언: 44px, 오른쪽 간격, 다음 블록 교차 0(`nextInter<=0`), 문단 폭 불변(`pw==w0`), 상태 글자·영어 전환 + 신규 단언 추가. `bmToggles` 0은 증거 항목 값 변화(정상).
+- vitest Bookmarks·ReaderView: 선택 헬퍼 경유로 동일 의미(추가·해제·중복·알림·언어·목록·이동·저장 실패), 5개 버튼 단언은 "5개 문단 모두 대상 + 제목은 비대상 + 문단 버튼 0"으로 대체. ReaderView 토글 마크업 단언은 표식 단언으로 이동(aria-hidden·focusable·title 없음·filled 유지, aria-pressed는 막대 버튼 쪽 Bookmarks.test가 유지).
+
+**사용자 결정 일관성**: 표식 아이콘만·선택 없는 경로 제외가 DEC-097 Decision·Impact, DEC-099 Decision·목록표·부록 B, PLAN T16, QUALITY Q-UI-SELBM-1·Q-FR004-1 주석, T16 지시서 상단에 "사용자 결정으로 제외"로 일관 기재. aria-label·aria-pressed·알림 영역 안내 유지 확인(코드·e2e). 몰래 줄인 요구 없음. 지적(경미, FAIL 아님): DEC-099의 Reason·Impact 문장("목록 영역 버튼 1개", "선택이 불가능해도 … 모두 가능해야")과 PLAN T16 완료 조건 일부 서술에 원안 문구가 남아 있어 Decision 머리글이 "원안 보존"이라고 밝히고는 있으나 Impact도 채택된 범위로 고치면 혼동이 줄어든다.
+
+**의사결정 기록 점검**: DEC-096~102 7필드·Status(전부 확인 대기, 무승인 `승인` 없음)·목록·부록 B 반영, init_check DECISION 형식 통과(항목 101, 중복 0, 누락 0). DEC-094 본문 해시 불변(HEAD와 동일). 새 확인 대기: DEC-101(막대 구현 세부), DEC-102(쪽 머리 1px·틴트). 중대 결정(DEC-097 접근성·PRD FR-004 인수 영향)은 임시 구현이며 사용자 확인 필요로 표시됨 = 통과. 코드에 있는 미기록 결정은 찾지 못함(막대 z-index 19·bottom 64px·150ms·136px는 DEC-098·지시서, touchend 처리는 DEC-101).
+
+**금지 사항 점검**: 파서 설정·정답표·원고·backend 변경 0, 외부 LLM·네트워크 코드 0, 개인 PDF 미사용, 범위 밖 기능 없음(`bookmark-add-current` 없음). COMPOUND 확인: 구현 보고에 "COMPOUND 확인함" 있음. FAIL 없음이라 새 COMPOUND 항목 없음.
+
+**실행한 명령**: `npm --prefix frontend test`(117 passed), `npm --prefix frontend run build`, `backend/.venv/Scripts/python.exe -m pytest backend -m "not real" -q`(31 passed), `scripts/init_check.py`(FAIL 0), `backend/.venv/Scripts/python.exe -m pytest e2e -q -p no:cacheprovider`(98 passed, 재실행분), `backend/.venv/Scripts/python.exe docs/evidence/T16/eval_check.py`. `-m real`·`init_check --parser`는 backend 불변이라 생략.
+
+**Orchestrator에게**: 자동·R 검증은 전부 PASS. 완료 조건 11의 사람 검토 항목(a~e)은 NOT TESTED이므로 사용자에게 `docs/evidence/T16/` 스크린샷과 DEC-097(접근성·PRD 인수 영향, 선택 없는 경로·글자 표식 제외)·DEC-096·101·102 확인을 요청한 뒤 done 처리.
 
 ## 블로커·열린 항목
 

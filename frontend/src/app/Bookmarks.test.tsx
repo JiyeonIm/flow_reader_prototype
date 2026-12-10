@@ -46,23 +46,50 @@ async function setup(opts: { fail?: boolean; reopen?: boolean } = {}) {
   return { calls, pick };
 }
 const click = async (el: HTMLElement) => act(async () => fireEvent.click(el));
-const toggleFor = (p: number) => document.querySelector<HTMLElement>(`[data-testid="bookmark-toggle-block"][data-for-block="${id(p)}"]`)!;
+// T16(DEC-097): 문단 버튼 대신 문단을 선택하면 뜨는 막대의 버튼을 쓴다. 선택은 Range로 만들고 selectionchange 디바운스(150ms)를 기다린다.
+const selectNode = async (el: Element) => {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const s = window.getSelection()!;
+  s.removeAllRanges();
+  s.addRange(r);
+  document.dispatchEvent(new Event("selectionchange"));
+  await act(async () => {
+    await new Promise((res) => setTimeout(res, 200));
+  });
+};
+const para = (p: number) => document.querySelector(`[data-testid="reader-body"] p[data-block-id="${id(p)}"]`)!;
+const selectP = (p: number) => selectNode(para(p));
+const action = () => screen.getByTestId("bookmark-selection-action");
+const toggleFor = async (p: number) => {
+  await selectP(p);
+  await click(action());
+};
+const markFor = (p: number) => document.querySelector<HTMLElement>(`[data-testid="bookmark-mark"][data-for-block="${id(p)}"]`);
 const live = () => screen.getByTestId("live-region").textContent;
 const stored = () => JSON.parse(localStorage.getItem(bookmarkKey(DOC.documentId)) ?? "[]");
 const openList = async () => click(screen.getByTestId("bookmark-toggle"));
 
 test("q_fr004_1 mock: only paragraphs get a bookmark button; add twice shows one list item; remove clears it", async () => {
   await setup();
-  expect(document.querySelectorAll('[data-testid="bookmark-toggle-block"]').length).toBe(5); // 1~5쪽 문단 5개(제목 제외)
-  await click(toggleFor(4));
-  expect(toggleFor(4).getAttribute("aria-pressed")).toBe("true");
-  expect(toggleFor(4).textContent).toBe("북마크 해제"); // 색이 아니라 글자
+  expect(document.querySelectorAll('[data-testid="bookmark-toggle-block"]').length).toBe(0); // 문단마다 버튼 0(T16)
+  for (let p = 1; p <= 5; p++) {
+    await selectP(p); // 북마크 가능한 문단 5개(제목 제외) 모두 선택 시 막대 대상이 된다
+    expect(screen.getByTestId("bookmark-selection-target").textContent).toBe(`${p}쪽 · ${p}쪽 문단`);
+    expect(action().getAttribute("aria-pressed")).toBe("false");
+  }
+  await selectNode(document.querySelector('[data-testid="reader-body"] h3')!); // 제목은 대상이 아님
+  expect(screen.queryByTestId("bookmark-selection-action")).toBeNull();
+  await toggleFor(4);
+  await selectP(4);
+  expect(action().getAttribute("aria-pressed")).toBe("true");
+  expect(action().textContent).toBe("북마크 해제"); // 색이 아니라 글자
   expect(live()).toBe("4쪽 북마크를 추가했습니다.");
   await openList();
   expect(screen.getAllByTestId("bookmark-item")).toHaveLength(1);
   expect(screen.getByTestId("bookmark-go").textContent).toBe("4쪽 · 4쪽 문단");
   expect(screen.getByTestId("bookmark-toggle").textContent).toBe("북마크 목록 (1)");
-  await click(toggleFor(4)); // 같은 문단 버튼은 해제 토글이라 두 건이 되지 않는다
+  await click(action()); // 같은 문단을 다시 선택하면 해제 버튼이라 두 건이 되지 않는다
   expect(screen.queryAllByTestId("bookmark-item")).toHaveLength(0);
   expect(screen.getByTestId("bookmark-empty").textContent).toBe("저장한 북마크가 없습니다.");
   expect(live()).toBe("4쪽 북마크를 해제했습니다.");
@@ -71,26 +98,30 @@ test("q_fr004_1 mock: only paragraphs get a bookmark button; add twice shows one
 
 test("q_fr004_1 mock: remove from the list", async () => {
   await setup();
-  await click(toggleFor(2));
-  await click(toggleFor(4));
+  await toggleFor(2);
+  await toggleFor(4);
   await openList();
   expect(screen.getAllByTestId("bookmark-item").map((e) => e.dataset.page)).toEqual(["2", "4"]);
   await click(screen.getAllByTestId("bookmark-item-remove")[0]);
   expect(screen.getAllByTestId("bookmark-item").map((e) => e.dataset.page)).toEqual(["4"]);
-  expect(toggleFor(2).getAttribute("aria-pressed")).toBe("false");
+  await selectP(2);
+  expect(action().getAttribute("aria-pressed")).toBe("false");
+  expect(markFor(2)).toBeNull();
   expect(stored().map((b: { page: number }) => b.page)).toEqual([4]);
 });
 
 test("q_fr004_2 mock: after reopening the same document the list is restored; stored by blockId, independent of font settings", async () => {
   const first = await setup();
-  await click(toggleFor(4));
+  await toggleFor(4);
   expect(first.calls).toEqual(["1-5"]); // 추가에는 변환 요청이 없다
   cleanup();
   const second = await setup(); // 같은 documentId로 다시 열기
   await openList();
   expect(screen.getAllByTestId("bookmark-item")).toHaveLength(1);
   expect(screen.getAllByTestId("bookmark-item")[0].dataset.blockId).toBe(id(4));
-  expect(toggleFor(4).getAttribute("aria-pressed")).toBe("true");
+  await selectP(4);
+  expect(action().getAttribute("aria-pressed")).toBe("true");
+  expect(markFor(4)).not.toBeNull();
   expect(second.calls).toEqual(["1-5"]); // 목록 열기도 요청 0
 });
 
@@ -103,7 +134,7 @@ test("q_fr004_2 mock: another document's list does not show these bookmarks", as
 
 test("q_fr004_3 mock: selecting a ready-segment bookmark sends no request; unready bookmark requests only its 5-page slot", async () => {
   const { calls } = await setup();
-  await click(toggleFor(4));
+  await toggleFor(4);
   localStorage.setItem(
     bookmarkKey(DOC.documentId),
     JSON.stringify([...stored(), { documentId: DOC.documentId, page: 8, blockId: id(8), textPreview: "8쪽 문단", createdAt: "t" }]),
@@ -158,7 +189,7 @@ test("q_fr004_1 mock: unsaveable storage keeps in-memory bookmark and says so in
     throw new Error("quota");
   };
   try {
-    await click(toggleFor(4));
+    await toggleFor(4);
     await openList();
     expect(screen.getAllByTestId("bookmark-item")).toHaveLength(1);
     expect(screen.getByTestId("bookmark-save-error").textContent).toContain("저장하지 못했습니다");
@@ -170,9 +201,12 @@ test("q_fr004_1 mock: unsaveable storage keeps in-memory bookmark and says so in
 test("q_ui002_1 mock: English bookmark texts and live region", async () => {
   await setup();
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "English" })));
-  expect(toggleFor(4).textContent).toBe("Add bookmark");
-  await click(toggleFor(4));
+  await selectP(4);
+  expect(action().textContent).toBe("Add bookmark");
+  await click(action());
   expect(live()).toBe("Bookmark added on page 4.");
-  expect(toggleFor(4).textContent).toBe("Remove bookmark");
+  await selectP(4);
+  expect(action().textContent).toBe("Remove bookmark");
+  expect(markFor(4)!.getAttribute("aria-label")).toBe("Bookmarked: 4쪽 문단 (press to remove)");
   expect(screen.getByTestId("bookmark-toggle").textContent).toBe("Bookmark list (1)");
 });

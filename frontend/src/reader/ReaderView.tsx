@@ -47,7 +47,7 @@ function Figure({ documentId, item, onOpen }: { documentId: string; item: Extrac
 }
 
 /** 한 열 본문. 블록마다 원본 쪽을 `data-page`로 달고, 쪽이 시작되는 곳에 "N쪽" 표시를 둔다(DEC-062). */
-export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Block) => void }) {
+export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookmark }: { segment: Segment; onOpenOriginal?: OpenOriginal; bookmarked?: ReadonlySet<string>; onToggleBookmark?: (block: Pick<Block, "blockId" | "page" | "text">) => void }) {
   const t = useT();
   const pages = buildPages(segment);
   const { settings } = useSettings();
@@ -77,19 +77,19 @@ export function ReaderView({ segment, onOpenOriginal, bookmarked, onToggleBookma
                 </h3>
               );
             const marked = bookmarked?.has(b.blockId) ?? false;
-            const bm =
-              onToggleBookmark && it.type === "paragraph" ? (
-                <button type="button" className="bm-btn" data-testid="bookmark-toggle-block" data-for-block={b.blockId} aria-pressed={marked} aria-label={`${t(marked ? "bookmark.remove" : "bookmark.add")}: ${preview(b.text)}`} onClick={() => onToggleBookmark(b)}>
-                  <RibbonIcon filled={marked} />
-                  {t(marked ? "bookmark.remove" : "bookmark.add")}
+            // 북마크된 문단 바로 앞에 아이콘 표식만 둔다(보이는 글자 없음, 사용자 결정 DEC-097). 문단 <p>는 그대로.
+            const mark =
+              onToggleBookmark && marked && it.type === "paragraph" ? (
+                <button type="button" className="bm-mark" data-testid="bookmark-mark" data-for-block={b.blockId} aria-label={t("bookmark.mark.aria", { preview: preview(b.text) })} onClick={() => onToggleBookmark(b)}>
+                  <RibbonIcon filled />
                 </button>
               ) : null;
             return (
               <Fragment key={b.blockId}>
+                {mark}
                 <p className={it.type === "caption" ? "caption" : undefined} data-block-id={b.blockId} data-kind={it.type} data-page={b.page}>
                   {b.text}
                 </p>
-                {bm}
               </Fragment>
             );
           })}

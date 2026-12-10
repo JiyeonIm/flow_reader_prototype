@@ -8,6 +8,10 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
+from conftest import bar_toggle
+
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
@@ -81,7 +85,8 @@ def chunk_info(page):
                      pageBg: getComputedStyle(document.body).backgroundColor, h: bar.getBoundingClientRect().height,
                      w: bar.getBoundingClientRect().width, chunkW: c.getBoundingClientRect().width,
                      hasRole: !!document.querySelector('[data-testid="preparing-indicator"] [role], [data-testid="preparing-indicator"] [aria-live]'),
-                     hidden: bar.getAttribute('aria-hidden') }; }"""
+                     hidden: bar.getAttribute('aria-hidden'),
+                     dur: s.animationDuration, iter: s.animationIterationCount, opacity: parseFloat(s.opacity) }; }"""
     )
 
 
@@ -127,28 +132,43 @@ def test_q_nf_a11y_1_real_first_segment_indicator_moves_text_light_ko(page):
     assert n_ind(page) == 0
 
 
-def test_q_nf_a11y_1_real_dark_english_reduced_motion_indicator_static(page):
+@pytest.mark.parametrize("theme,lang", [("dark", "en"), ("light", "ko"), ("light", "en"), ("dark", "ko")])
+def test_q_nf_a11y_1_real_reduced_motion_indicator_pulses_without_moving(page, theme, lang):
+    # T16(DEC-096): reduce에서도 대기 표시가 "살아 있음"을 보인다: 이동·크기 변화 없이 불투명도만 2초 주기로 오간다.
+    # (옛 이름 ..._dark_english_reduced_motion_indicator_static: 정지 줄무늬 단언을 같은 의미로 옮김. 글자·구조 단언은 그대로.)
     fresh(page)
-    set_theme(page, "dark")
-    set_lang(page, "en")
+    set_theme(page, theme)
+    set_lang(page, lang)
     page.emulate_media(reduced_motion="reduce")
-    delay_segments(page)
+    delay_segments(page, 6000)  # 1.6초 샘플링 동안 대기 표시가 남도록 기본(1.5초)보다 길게
     page.set_input_files('[data-testid="file-input"]', str(SAMPLES / "sample-11p.pdf"))
+    want = "preparing" if lang == "en" else "준비 중"
     page.wait_for_function(
-        "(document.querySelector('[data-testid=open-status]')||{}).textContent?.includes('preparing')", timeout=SLOW_MS
+        "(w) => (document.querySelector('[data-testid=open-status]')||{}).textContent?.includes(w)", arg=want, timeout=SLOW_MS
     )
     assert n_ind(page) == 1
     text = page.get_by_test_id("open-status").inner_text()
-    assert text == "Pages 1–5 preparing" and live(page) == text
+    assert text == ("Pages 1–5 preparing" if lang == "en" else "1–5쪽 준비 중") and live(page) == text
     assert live_regions(page) == 1
     a = chunk_info(page)
-    assert a["name"] == "none" and abs(a["chunkW"] - a["w"]) <= 1  # 정지, 트랙 전체 폭
-    assert a["barBg"] != a["pageBg"] and "linear-gradient" in a["img"]
-    page.wait_for_timeout(300)
-    b = chunk_info(page)
-    assert (a["tf"], a["name"]) == (b["tf"], b["name"])
+    # 이동 애니메이션이 아니고(preparing-slide 아님), 2초 이상 주기로 무한 반복
+    assert a["name"] not in ("none", "preparing-slide"), a
+    assert max(float(x.strip().rstrip("s")) for x in a["dur"].split(",")) >= 2.0 and a["iter"] == "infinite", a
+    assert abs(a["chunkW"] - a["w"]) <= 1  # 이동 없는 트랙 전체 폭
+    assert a["barBg"] != a["pageBg"] and a["img"] == "none"  # 줄무늬 0
+    assert a["bg"] != a["barBg"]  # 조각색이 트랙색과 구분됨
+    ops, tfs = [], set()
+    for _ in range(5):  # 0, 400, 800, 1200, 1600ms
+        c = chunk_info(page)
+        ops.append(c["opacity"])
+        tfs.add(c["tf"])
+        page.wait_for_timeout(400)
+    assert len(tfs) == 1, tfs  # 이동 없음(transform 동일)
+    assert max(ops) - min(ops) >= 0.4, ops  # 깜박임이 실제로 일어남
     assert page.get_by_test_id("open-status").is_visible()  # 글자는 그대로
     assert abs(a["h"] - 6) <= 1
+    assert a["hidden"] == "true" and not a["hasRole"]
+    assert page.locator('[role=progressbar]').count() == 0 and "%" not in page.get_by_test_id("preparing-indicator").inner_text()
     no_overflow(page)
     page.get_by_test_id("screen-reader").wait_for(timeout=SLOW_MS)
     assert n_ind(page) == 0
@@ -238,11 +258,9 @@ def _bookmark_page11_then_reopen(page):
     page.get_by_test_id("segment-select").select_option("11")
     page.get_by_test_id("segment-go").click()
     page.get_by_test_id("segment-status").filter(has_text="11쪽").wait_for(timeout=SLOW_MS)
-    btn = page.locator('[data-testid="bookmark-toggle-block"]').last
-    bid = btn.get_attribute("data-for-block")
+    bid = page.evaluate("[...document.querySelectorAll('[data-testid=reader-body] p[data-kind=paragraph]')].pop().dataset.blockId")  # T16: 마지막 문단을 선택해 막대로 추가
     assert bid.startswith(f"{doc_id}:p11:")
-    btn.scroll_into_view_if_needed()
-    btn.click()
+    bar_toggle(page, bid)
     fresh(page)  # 세션은 사라지고(구간 모두 미준비) 북마크는 같은 문서 ID의 저장소에서 복원된다
     assert open_sample_wait(page) == doc_id
     assert page.get_by_test_id("segment-status").inner_text() == "1–5쪽 준비 완료"

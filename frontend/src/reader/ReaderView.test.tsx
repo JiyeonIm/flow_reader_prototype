@@ -1,4 +1,4 @@
-// M(jsdom): 쪽 머리 버튼·북마크 토글 마크업(T15, DEC-091·092·094). 인수 증거 아님, 인수는 e2e R.
+// M(jsdom): 쪽 머리 버튼(T15)·북마크 표식 마크업(T16, DEC-097). 인수 증거 아님, 인수는 e2e R.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { segmentFixture } from "../fixtures";
@@ -45,22 +45,22 @@ test("q_ui_pageentry_1 mock: page button label follows the language (en)", () =>
   expect(document.querySelector('section.page[data-page="4"] [data-entry-kind="page"]')!.textContent).toBe("View original page 4");
 });
 
-test.each([["ko", "북마크 추가", "북마크 해제"], ["en", "Add bookmark", "Remove bookmark"]] as const)("q_ui_bmcompact_1 mock: toggle keeps testid, aria-pressed, aria-label and text; ribbon icon is decorative (%s)", (lang, add, remove) => {
-  draw(lang, ["d:p4:b0"]);
-  const btns = screen.getAllByTestId("bookmark-toggle-block");
-  const off = btns.find((b) => b.getAttribute("data-for-block") === "d:p1:b1")!;
-  const on = btns.find((b) => b.getAttribute("data-for-block") === "d:p4:b0")!;
-  expect(off.getAttribute("aria-pressed")).toBe("false");
-  expect(off.textContent).toBe(add);
-  expect(off.getAttribute("aria-label")).toBe(`${add}: 첫 문단`);
-  expect(on.getAttribute("aria-pressed")).toBe("true");
-  expect(on.textContent).toBe(remove);
-  expect(on.getAttribute("aria-label")).toBe(`${remove}: 넷째 쪽 문단`);
-  for (const [b, filled] of [[off, "false"], [on, "true"]] as const) {
-    const svg = b.querySelector("svg")!;
-    expect(svg.getAttribute("aria-hidden")).toBe("true");
-    expect(svg.getAttribute("focusable")).toBe("false");
-    expect(svg.querySelector("title")).toBeNull();
-    expect(svg.getAttribute("data-filled")).toBe(filled);
-  }
+test.each([["ko", "북마크됨: 넷째 쪽 문단 (누르면 해제)"], ["en", "Bookmarked: 넷째 쪽 문단 (press to remove)"]] as const)("q_ui_selbm_1 mock: no per-paragraph toggle; marked paragraph has an icon-only mark with aria-label, decorative icon, no visible text (%s)", (lang, label) => {
+  const { toggle } = draw(lang, ["d:p4:b0"]);
+  expect(screen.queryAllByTestId("bookmark-toggle-block")).toHaveLength(0); // T16: 문단마다 버튼 0
+  const marks = screen.getAllByTestId("bookmark-mark");
+  expect(marks).toHaveLength(1); // 북마크 수 = 표식 수
+  const m = marks[0];
+  expect(m.getAttribute("data-for-block")).toBe("d:p4:b0");
+  expect(m.getAttribute("aria-label")).toBe(label);
+  expect(m.textContent).toBe(""); // 사용자 결정(DEC-097): 보이는 글자 없음
+  expect(m.nextElementSibling!.getAttribute("data-block-id")).toBe("d:p4:b0"); // 문단 바로 앞 형제
+  const svg = m.querySelector("svg")!;
+  expect(svg.getAttribute("aria-hidden")).toBe("true");
+  expect(svg.getAttribute("focusable")).toBe("false");
+  expect(svg.querySelector("title")).toBeNull();
+  expect(svg.getAttribute("data-filled")).toBe("true");
+  fireEvent.click(m);
+  expect(toggle).toHaveBeenCalledTimes(1);
+  expect(toggle.mock.calls[0][0].blockId).toBe("d:p4:b0");
 });

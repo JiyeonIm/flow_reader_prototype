@@ -89,3 +89,28 @@ def page(servers):
         pg.chrome_version = browser.version
         yield pg
         browser.close()
+
+
+# --- T16(DEC-097): 문단 북마크는 "문단 선택 -> 막대 버튼"이다. 헬퍼는 선택을 Range로 만든다(터치 선택 자체는 사람 검토). ---
+def select_paragraph(page, block_id, timeout=5000, center=True):
+    """문단 글자를 Range로 선택해 selectionchange를 발생시키고, 막대가 그 문단을 대상으로 뜰 때까지 기다린다."""
+    page.evaluate(
+        """([id, center]) => { const e = [...document.querySelectorAll('[data-testid="reader-body"] p[data-block-id]')].find(x => x.dataset.blockId === id);
+            if (center) e.scrollIntoView({ block: "center" });
+            const r = document.createRange(); r.selectNodeContents(e);
+            const s = getSelection(); s.removeAllRanges(); s.addRange(r); }""",
+        [block_id, center],
+    )
+    page.locator(f'[data-testid="bookmark-selection-bar"][data-for-block="{block_id}"]').wait_for(timeout=timeout)
+
+
+def bar_toggle(page, block_id):
+    """문단을 선택하고 막대의 버튼(추가 또는 해제)을 누른다."""
+    select_paragraph(page, block_id)
+    page.get_by_test_id("bookmark-selection-action").click()
+    page.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")  # 처리 뒤 막대는 숨는다
+
+
+def clear_selection(page):
+    page.evaluate("getSelection().removeAllRanges()")
+    page.get_by_test_id("bookmark-selection-bar").wait_for(state="detached")

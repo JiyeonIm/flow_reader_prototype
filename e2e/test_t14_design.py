@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import sync_playwright
+from conftest import bar_toggle
 
 URL = "http://127.0.0.1:5173/"
 ROOT = Path(__file__).resolve().parent.parent
@@ -166,6 +167,13 @@ LAYOUT_JS = """(minBody) => {
         for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
             const a = rects[i].r, b = rects[j].r;
             if (rects[i].e.contains(rects[j].e) || rects[j].e.contains(rects[i].e)) continue;
+            // T16: 북마크 표식(.bm-mark)은 바로 뒤 문단 위에 떠 있어 상자가 겹친다. 상자 대신 문단 글줄과 교차 0을 본다(글자 가림 0).
+            const mk = rects[i].e.classList.contains('bm-mark') && rects[i].e.nextElementSibling === rects[j].e ? [rects[i], rects[j]] : (rects[j].e.classList.contains('bm-mark') && rects[j].e.nextElementSibling === rects[i].e ? [rects[j], rects[i]] : null);
+            if (mk) {
+                const rg = document.createRange(); rg.selectNodeContents(mk[1].e);
+                for (const q of rg.getClientRects()) { const ww = Math.min(mk[0].r.right, q.right) - Math.max(mk[0].r.left, q.left), hh = Math.min(mk[0].r.bottom, q.bottom) - Math.max(mk[0].r.top, q.top); if (ww > 1 && hh > 1) { out.push('mark covers text'); break; } }
+                continue;
+            }
             const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
             if (w > 1 && h > 1) out.push('overlap ' + rects[i].e.tagName + ' / ' + rects[j].e.tagName);
         }
@@ -197,6 +205,7 @@ CONTRAST_JS = """(items) => {
         if (it.kind === 'text') { fg = parse(cs.color); bg = bgOf(el); fg = over(fg, bg); crit = 4.5; }
         else if (it.kind === 'border') { fg = parse(cs.borderTopColor); bg = parentBg; crit = 3; }
         else if (it.kind === 'fill') { fg = parse(cs.backgroundColor); bg = parentBg; crit = 3; }
+        else if (it.kind === 'icon') { fg = parse(cs.color); bg = bgOf(el); crit = 3; }
         else if (it.kind === 'outline') { fg = parse(cs.outlineColor); bg = parentBg; crit = 3; if (parseFloat(cs.outlineWidth) < 3 || cs.outlineStyle === 'none') { res.push({ name: it.name, selector: it.sel, kind: it.kind, outlineWidth: cs.outlineWidth, outlineStyle: cs.outlineStyle, pass: false }); continue; } }
         const r = ratio(fg, bg);
         res.push({ name: it.name, selector: it.sel, kind: it.kind, fg: hex(fg), bg: hex(bg), ratio: Math.round(r * 100) / 100, criterion: crit, disabled: !!el.disabled, pass: el.disabled ? 'exempt(disabled)' : r >= crit });
@@ -232,8 +241,8 @@ READER_ITEMS = [
     ("figure source button fill", ".orig-btn[data-entry-kind='figure']", "fill"),
     ("orig-btn page", ".orig-btn[data-entry-kind='page']", "text"),
     ("orig-btn page border", ".orig-btn[data-entry-kind='page']", "border"),
-    ("secondary bm-btn", ".bm-btn", "text"),
-    ("secondary bm-btn border", ".bm-btn", "border"),
+    ("bm-mark icon 4.5 (T16, text criterion; no visible text)", ".bm-mark", "text"),
+    ("bm-mark icon 3 (T16, non-text)", ".bm-mark", "icon"),
     ("segment panel text", '[data-testid="segment-status"]', "text"),
     ("segment select", '[data-testid="segment-select"]', "text"),
     ("segment select border", '[data-testid="segment-select"]', "border"),
@@ -357,8 +366,7 @@ def test_q_ui_design_1_q_ui_contrast_1_q_ui_sticky_1_real_screenshots_layout_and
     sh("reader-fig")
     # 5) reader-panel: 북마크 추가 -> 구간 패널·북마크 목록
     bid = find_target(pg)
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').scroll_into_view_if_needed()
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').click()
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼
     tid(pg, "bookmark-toggle").click()
     tid(pg, "bookmark-list").wait_for()
     scroll_block_to(pg, '[data-testid="segment-panel"]', 110)
@@ -460,7 +468,7 @@ def test_q_ui_sticky_1_real_toggle_theme_lang_while_scrolled_and_landing_below_h
     assert top_of(pg, bid) >= header_bottom(pg) - 1, (top_of(pg, bid), header_bottom(pg))
 
     # 북마크 이동
-    pg.locator(f'[data-testid="bookmark-toggle-block"][data-for-block="{bid}"]').click()
+    bar_toggle(pg, bid)  # T16: 문단 선택 -> 막대 버튼(추가)
     tid(pg, "bookmark-toggle").click()
     pg.evaluate("window.scrollTo(0, 0)")
     scroll_block_to(pg, '[data-testid="bookmark-panel"]', 300)
