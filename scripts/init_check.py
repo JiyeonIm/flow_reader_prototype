@@ -238,7 +238,12 @@ def baseline_files():
     out = ["flow_reader.pdf", "docs/PRD.pdf"]
     for pat in ("samples/*.pdf", "samples/invalid/*.pdf", "samples/*.json", "samples/source/manuscript.json", "spike/out/*.json"):
         out += sorted(str(p.relative_to(ROOT)).replace("\\", "/") for p in ROOT.glob(pat))
-    return sorted(set(out))
+    # .gitignore가 제외한 파일(사용자 개인 테스트용 PDF 등)은 보호 후보에서 뺀다.
+    import subprocess
+    # 텍스트 모드는 Windows에서 줄바꿈을 CRLF로 바꾸므로 바이트로 보낸다.
+    r = subprocess.run(["git", "check-ignore", "--stdin"], cwd=ROOT, input="\n".join(out).encode("utf-8"), capture_output=True)
+    ignored = set(r.stdout.decode("utf-8", "replace").splitlines()) if r.returncode in (0, 1) else set()
+    return sorted(set(out) - ignored)
 
 
 def check_baseline(write=False):

@@ -21,3 +21,6 @@ Thumbs.db
 .env.*
 
 # 주의: samples/, spike/out/, docs/PRD.pdf, flow_reader.pdf, .claude/agents/ 는 커밋 대상이다 (기준점).
+
+# 사용자 개인 테스트용 PDF (커밋·보호 대상 아님)
+samples/\[CV\]*.pdf
